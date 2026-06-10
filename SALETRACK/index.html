@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesTrack — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f5f4f0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.box{background:#fff;border:1px solid #e2e0d8;border-radius:18px;padding:40px 36px;width:390px;box-shadow:0 4px 24px rgba(0,0,0,.10)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.li{width:38px;height:38px;background:#2d5a3d;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+.lt{font-weight:700;font-size:19px;letter-spacing:-.4px}
+.ls{font-size:11px;color:#a09d92;margin-top:2px}
+label{display:block;font-size:12px;font-weight:500;color:#6b6960;margin-bottom:5px}
+input{width:100%;padding:10px 13px;border:1px solid #cbc7bc;border-radius:8px;font-size:13px;font-family:inherit;outline:none;background:#fff;color:#18180f;transition:border .15s}
+input:focus{border-color:#2d5a3d}
+.fld{margin-bottom:14px}
+.btn{width:100%;padding:11px;background:#2d5a3d;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:6px;transition:background .15s}
+.btn:hover{background:#1e3e2a}
+.err{font-size:12px;color:#b03030;margin-top:10px;text-align:center;min-height:16px}
+.hint{margin-top:16px;padding:12px 14px;background:#f5f4f0;border-radius:8px;font-size:11px;color:#6b6960;line-height:1.85}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">
+    <div class="li">ST</div>
+    <div>
+      <div class="lt">SalesTrack</div>
+      <div class="ls">Sign in to your portal · FY <span id="idx-fy"></span></div>
+    </div>
+  </div>
+  <div class="fld">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="am1@salestrack.in" autocomplete="username">
+  </div>
+  <div class="fld">
+    <label>Password</label>
+    <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter')login()">
+  </div>
+  <button class="btn" onclick="login()">Sign in →</button>
+  <div class="err" id="err"></div>
+  <div class="hint">
+    <b style="color:#18180f">Demo credentials</b><br>
+    AM 1–6 : am1@salestrack.in … am6@salestrack.in / am1pass … am6pass<br>
+    MM : mm@salestrack.in / mmpass<br>
+    Management : mgmt@salestrack.in / mgtpass
+  </div>
+</div>
+<script>
+const DB_KEY='st_db', AUTH_KEY='st_session';
+function dbRead(){try{return JSON.parse(localStorage.getItem(DB_KEY)||'{}')}catch(e){return{}}}
+function getSession(){try{return JSON.parse(sessionStorage.getItem(AUTH_KEY)||'null')}catch(e){return null}}
+function setSession(u){sessionStorage.setItem(AUTH_KEY,JSON.stringify(u));}
+
+// Seed profiles with emails on first load
+(function(){
+  const db=dbRead();
+  // Always update profiles to add emails (safe to run every time)
+  const fresh=[
+    {id:'AM1',name:'Rajiv Mehta', role:'AM',territory:'Ahmedabad',    password:'am1pass',email:'am1@salestrack.in'},
+    {id:'AM2',name:'Priya Shah',  role:'AM',territory:'Surat',         password:'am2pass',email:'am2@salestrack.in'},
+    {id:'AM3',name:'Anil Desai',  role:'AM',territory:'Surat Interior',password:'am3pass',email:'am3@salestrack.in'},
+    {id:'AM4',name:'Meena Patel', role:'AM',territory:'Rajkot',        password:'am4pass',email:'am4@salestrack.in'},
+    {id:'AM5',name:'Kiran Joshi', role:'AM',territory:'Vadodara',      password:'am5pass',email:'am5@salestrack.in'},
+    {id:'AM6',name:'Suresh Rao',  role:'AM',territory:'North Gujarat', password:'am6pass',email:'am6@salestrack.in'},
+    {id:'MM1',name:'Vikram Singh',role:'MM',territory:'All Regions',   password:'mmpass', email:'mm@salestrack.in'},
+    {id:'MGT1',name:'Anand Gupta',role:'Management',territory:'',     password:'mgtpass',email:'mgmt@salestrack.in'},
+  ];
+  // Merge: keep existing extra fields (like any future custom data), just ensure email is set
+  const existing = db.profiles || [];
+  db.profiles = fresh.map(f => {
+    const ex = existing.find(e => e.id === f.id);
+    return ex ? {...ex, email: f.email, password: f.password} : f;
+  });
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+})();
+
+// Auto-redirect if already logged in
+(function(){
+  const s=getSession(); if(!s)return;
+  if(s.role==='AM')       location.href='am-portal.html';
+  else if(s.role==='MM')  location.href='mm-portal.html';
+  else                    location.href='management-portal.html';
+})();
+
+// Dynamic FY label
+(function(){
+  const now=new Date(), yr=now.getFullYear();
+  const fy = now.getMonth()>=3 ? yr+'-'+String(yr+1).slice(2) : (yr-1)+'-'+String(yr).slice(2);
+  const el = document.getElementById('idx-fy');
+  if(el) el.textContent = fy;
+})();
+
+function login(){
+  const em=document.getElementById('email').value.trim();
+  const pw=document.getElementById('pass').value;
+  const err=document.getElementById('err');
+  err.textContent='';
+  if(!em||!pw){err.textContent='Enter your email and password';return;}
+  const db=dbRead();
+  const p=(db.profiles||[]).find(x=>x.email&&x.email.toLowerCase()===em.toLowerCase());
+  if(!p||p.password!==pw){err.textContent='Incorrect email or password';return;}
+  setSession(p);
+  if(p.role==='AM')           location.href='am-portal.html';
+  else if(p.role==='MM')      location.href='mm-portal.html';
+  else                        location.href='management-portal.html';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesTrack — Account Manager Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+
+<style>
+:root {
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--border:#e2e0d8;--border2:#cbc7bc;
+  --text:#18180f;--text2:#6b6960;--text3:#a09d92;
+  --accent:#2d5a3d;--accent-l:#e8f0eb;--accent-d:#1e3e2a;
+  --amber:#b35c00;--amber-l:#fdf0e0;
+  --red:#b03030;--red-l:#fdeaea;
+  --blue:#1d4ed8;--blue-l:#eff3ff;
+  --r:10px;--rl:14px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shm:0 4px 16px rgba(0,0,0,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+input,select,textarea,button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ── LOGIN ── */
+.lp{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.lb{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:40px 36px;width:370px;box-shadow:var(--shm)}
+.ll{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.li{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.lt{font-weight:700;font-size:18px;letter-spacing:-.4px}
+.lsub{font-size:11px;color:var(--text3);margin-top:2px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:8px;font-size:13px;background:var(--surface);color:var(--text);outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px}
+select{cursor:pointer}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .2s}
+.sb-logo{padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.sb-mark{display:flex;align-items:center;gap:9px}
+.sb-icon{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px;flex-shrink:0}
+.sb-title{font-weight:700;font-size:13px;letter-spacing:-.2px}
+.sb-fy{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.sb-user{padding:11px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.ua{width:29px;height:29px;border-radius:50%;background:var(--accent-l);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;flex-shrink:0}
+.un{font-size:12px;font-weight:500;line-height:1.2}
+.ur{font-size:10px;color:var(--text3)}
+.sb-nav{flex:1;padding:8px 8px;overflow-y:auto}
+.nl{font-size:9.5px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;padding:10px 10px 3px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;transition:all .13s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:var(--bg);color:var(--text)}
+.ni.active{background:var(--accent-l);color:var(--accent);font-weight:500}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke-width:1.8}
+.sb-foot{padding:8px 8px;border-top:1px solid var(--border)}
+.main{margin-left:220px;flex:1;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-title{font-size:14px;font-weight:600}
+.tb-r{display:flex;align-items:center;gap:8px}
+.fyb{font-size:11px;font-family:'DM Mono',monospace;background:var(--surface2);border:1px solid var(--border);padding:3px 8px;border-radius:6px;color:var(--text2)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .13s;white-space:nowrap}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-p:hover{background:var(--accent-d)}
+.btn-o{background:var(--surface);border-color:var(--border2);color:var(--text)}.btn-o:hover{background:var(--bg)}
+.btn-r{background:var(--red-l);border-color:#f0c0c0;color:var(--red)}.btn-r:hover{background:#fad8d8}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn svg{width:14px;height:14px}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px 24px;max-width:1180px}
+.page.active{display:block}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px}
+.pht{font-size:18px;font-weight:700;letter-spacing:-.4px}
+.phs{font-size:12px;color:var(--text3);font-weight:400;margin-top:1px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;box-shadow:var(--sh)}
+.ct{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ct-r{display:flex;align-items:center;gap:6px}
+
+/* ── STAT CARDS ── */
+.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh)}
+.sc-label{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.sc-val{font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1;font-family:'DM Mono',monospace}
+.sc-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.sc-green .sc-val{color:var(--accent)}
+.sc-amber .sc-val{color:var(--amber)}
+.sc-red .sc-val{color:var(--red)}
+.sc-blue .sc-val{color:var(--blue)}
+
+/* ── PROGRESS ── */
+.pbar{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:4px 0}
+.pbar-fill{height:100%;border-radius:99px;background:var(--accent);transition:width .5s ease}
+.pbar-fill.amber{background:var(--amber)}
+.pbar-fill.red{background:var(--red)}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500}
+.bg{background:var(--accent-l);color:var(--accent)}
+.ba{background:var(--amber-l);color:var(--amber)}
+.br{background:var(--red-l);color:var(--red)}
+.bb{background:var(--blue-l);color:var(--blue)}
+.bgr{background:var(--surface2);color:var(--text2)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:8px 10px;border-bottom:1px solid var(--border2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.tc{text-align:center}
+.tmono{font-family:'DM Mono',monospace;font-size:12px}
+.tbold{font-weight:600}
+tr:hover td{background:var(--bg)}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:2px;padding:4px;background:var(--surface2);border-radius:10px;width:fit-content;margin-bottom:16px}
+.tab-btn{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text2);transition:all .13s}
+.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:var(--sh)}
+
+/* ── GRID LAYOUT ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g1-2{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+
+/* ── FORM GRID ── */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.fg-wide{grid-column:1/-1}
+
+/* ── PROG BARS ROW ── */
+.prog-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border2)}
+.prog-row:last-child{border-bottom:none}
+.prog-name{font-size:12px;font-weight:500;width:80px;flex-shrink:0}
+.prog-bar{flex:1}
+.prog-pct{font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);width:36px;text-align:right}
+.prog-num{font-size:11px;color:var(--text3);width:70px;text-align:right}
+
+/* ── ALERTS / BANNERS ── */
+.alert{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;font-size:12px;margin-bottom:12px}
+.alert-warn{background:var(--amber-l);border:1px solid #f0d090;color:var(--amber)}
+.alert-info{background:var(--blue-l);border:1px solid #c0d0f8;color:var(--blue)}
+.alert-ok{background:var(--accent-l);border:1px solid #b0d4bc;color:var(--accent)}
+.alert svg{width:14px;height:14px;flex-shrink:0}
+
+/* ── WEEK GRID ── */
+.wg{width:100%;border-collapse:collapse;font-size:12px}
+.wg th{background:var(--surface2);padding:8px 10px;font-weight:600;font-size:11px;text-align:center;border:1px solid var(--border)}
+.wg td{border:1px solid var(--border);padding:4px 6px;vertical-align:middle}
+.wg td:first-child{font-weight:500;font-size:12px;padding:8px 10px;background:var(--bg)}
+.wg tfoot td{background:var(--surface2);font-weight:600;font-family:'DM Mono',monospace;text-align:center;padding:8px 10px}
+.wg tfoot td:first-child{text-align:left;font-size:11px;color:var(--text3)}
+.wg-inp{width:100%;border:1px solid var(--border2);border-radius:5px;padding:5px 6px;font-size:12px;font-family:'DM Mono',monospace;text-align:center;background:var(--surface)}
+.wg-inp:focus{border-color:var(--accent);outline:none}
+.wg-inp:disabled{background:var(--surface2);color:var(--text3);cursor:not-allowed}
+
+/* ── AOF TABLE ── */
+.aof-plan{color:var(--blue);font-weight:600}
+.aof-actual{color:var(--accent);font-weight:600}
+.aof-outlook{color:var(--amber);font-weight:600}
+.aof-gap-pos{color:var(--accent);font-weight:600}
+.aof-gap-neg{color:var(--red);font-weight:600}
+
+/* ── QUARTERLY STRIP ── */
+.qstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.qcard{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.qcard.cur{border-color:var(--accent);background:var(--accent-l)}
+.qcard-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.qcard.cur .qcard-label{color:var(--accent)}
+.qcard-val{font-size:20px;font-weight:700;letter-spacing:-1px;font-family:'DM Mono',monospace}
+.qcard-sub{font-size:10px;color:var(--text3);margin-top:3px}
+
+/* ── PIPELINE MONTH BADGE ── */
+.pmb{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500;background:var(--surface2);color:var(--text2)}
+
+/* ── DAYS REMAINING PILL ── */
+.days-rem{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+.days-rem.ok{background:var(--accent-l);color:var(--accent)}
+.days-rem.warn{background:var(--amber-l);color:var(--amber)}
+.days-rem.crit{background:var(--red-l);color:var(--red)}
+
+/* ── CHART ── */
+.chart-wrap{position:relative;height:180px;margin-top:4px}
+.chart-svg{width:100%;height:100%}
+
+/* ── TOAST ── */
+#twrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:var(--text);color:#fff;font-size:13px;box-shadow:var(--shm);animation:slideIn .2s ease;max-width:320px}
+.toast.ok{background:var(--accent)}
+.toast.warn{background:var(--amber)}
+.toast svg{width:14px;height:14px;flex-shrink:0}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .sidebar{transform:translateX(-220px)}
+  .main{margin-left:0}
+}
+@media(max-width:1000px){
+  .sr{grid-template-columns:repeat(3,1fr)}
+  .g2,.g3,.g1-2{grid-template-columns:1fr}
+  .qstrip{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ── SEPARATOR ── */
+.sep{height:1px;background:var(--border);margin:16px 0}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.txt-sm{font-size:12px}.txt-xs{font-size:11px}.txt-muted{color:var(--text3)}
+.txt-center{text-align:center}
+.fw6{font-weight:600}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+
+/* ANNUAL PLAN TABLE */
+.ap-tbl th{font-size:11px;padding:6px 8px;background:var(--surface2)}
+.ap-tbl td{padding:5px 8px;font-size:12px}
+.ap-tbl .ap-inp{width:100%;border:1px solid var(--border2);border-radius:5px;padding:4px 6px;font-size:12px;font-family:'DM Mono',monospace;text-align:center;background:var(--surface)}
+.ap-tbl .ap-inp:focus{border-color:var(--accent);outline:none}
+.ap-tbl .ap-inp:disabled{background:var(--surface2);color:var(--text3)}
+.ap-tbl tfoot td{background:var(--surface2);font-weight:600;font-family:'DM Mono',monospace;font-size:11px;text-align:center;padding:6px 8px}
+.ap-locked .ap-inp{background:var(--surface2);cursor:not-allowed;border-color:transparent}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div class="lp" id="page-login" style="display:flex">
+  <div class="lb">
+    <div class="ll">
+      <div class="li">ST</div>
+      <div>
+        <div class="lt">SalesTrack</div>
+        <div class="lsub">Account Manager Portal · FY <span id="am-fy-sub"></span></div>
+      </div>
+    </div>
+    <div class="fld"><label>Email</label><input type="email" id="l-email" value="am1@company.com" placeholder="your@email.com"></div>
+    <div class="fld"><label>Password</label><input type="password" id="l-pass" value="••••••" placeholder="Password"></div>
+    <div class="fld" style="margin-top:6px">
+      <label>Login as</label>
+      <select id="l-role">
+        <option value="AM">Account Manager — Rajiv Mehta (West Gujarat)</option>
+        <option value="MM">Mobilization Manager</option>
+        <option value="MG">Management</option>
+      </select>
+    </div>
+    <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()">Sign in →</button>
+    <div style="margin-top:14px;padding:10px 12px;background:#f5f4f0;border-radius:8px;font-size:11px;color:#6b6960;line-height:1.8">
+      <b style="color:#18180f">Demo credentials</b><br>
+      AM 1–6 : am1@salestrack.in … am6@salestrack.in / am1pass … am6pass<br>
+      MM : mm@salestrack.in / mmpass<br>
+      Management : mgmt@salestrack.in / mgtpass
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP SHELL ══ -->
+<div class="app" id="app-shell" style="display:none">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-mark">
+        <div class="sb-icon">ST</div>
+        <div>
+          <div class="sb-title">SalesTrack</div>
+          <div class="sb-fy" id="sb-fy-label">FY …</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-user">
+      <div class="ua" id="ua-init">RM</div>
+      <div>
+        <div class="un" id="sb-uname">Rajiv Mehta</div>
+        <div class="ur" id="sb-role">Account Manager</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="nl">Overview</div>
+      <button class="ni active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+      </button>
+      <div class="nl">Data Entry</div>
+      <button class="ni" onclick="showPage('actuals')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>Daily Actuals
+      </button>
+      <button class="ni" onclick="showPage('weekly')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Weekly Plan
+      </button>
+      <button class="ni" onclick="showPage('pipeline')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Pipeline
+      </button>
+      <div class="nl">Reports</div>
+      <button class="ni" onclick="showPage('aof')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>AOF Report
+      </button>
+      <button class="ni" onclick="showPage('annual')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Annual Plan
+      </button>
+    </div>
+    <div class="sb-foot">
+      <button class="ni" onclick="doLogout()" style="color:var(--red)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button id="menu-toggle" onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;padding:4px" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="tb-title" id="topbar-title">Dashboard</div>
+      </div>
+      <div class="tb-r">
+        <span class="fyb" id="top-month-label"></span>
+        <span id="days-rem-pill" class="days-rem ok">12 days left</span>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph">
+        <div>
+          <div class="pht">Good morning, Rajiv 👋</div>
+          <div class="phs" id="dash-date"></div>
+        </div>
+        <button class="btn btn-o btn-sm" onclick="showPage('actuals')">+ Add Actuals</button>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="sr">
+        <div class="sc sc-blue">
+          <div class="sc-label">Annual Target</div>
+          <div class="sc-val" id="kpi-target">819</div>
+          <div class="sc-sub">FY <span id="kpi-fy-label"></span> overall</div>
+        </div>
+        <div class="sc sc-green">
+          <div class="sc-label">YTD Actual</div>
+          <div class="sc-val" id="kpi-ytd">0</div>
+          <div class="sc-sub" id="kpi-ytd-pct">0% of target</div>
+        </div>
+        <div class="sc sc-amber">
+          <div class="sc-label">This Month</div>
+          <div class="sc-val" id="kpi-month">0</div>
+          <div class="sc-sub" id="kpi-month-plan">Plan: 0</div>
+        </div>
+        <div class="sc">
+          <div class="sc-label">Pipeline (Rem. Month)</div>
+          <div class="sc-val" id="kpi-pipe">0</div>
+          <div class="sc-sub" id="kpi-pipe-deals">0 deals</div>
+        </div>
+        <div class="sc sc-red">
+          <div class="sc-label">Uncovered GAP</div>
+          <div class="sc-val" id="kpi-gap">819</div>
+          <div class="sc-sub" id="kpi-gap-sub">Annual − YTD − Pipeline</div>
+        </div>
+      </div>
+
+      <!-- MONTHLY PROGRESS + CHART -->
+      <div class="g1-2 mb16">
+        <div class="card">
+          <div class="ct">Month Progress <span class="txt-xs txt-muted" id="dash-month-label"></span></div>
+          <div style="margin-bottom:14px">
+            <div class="row mb8">
+              <span class="txt-sm fw6" id="pm-actual">0</span>
+              <span class="txt-xs txt-muted">of</span>
+              <span class="txt-sm" id="pm-plan">0</span>
+              <span class="txt-xs txt-muted">planned</span>
+            </div>
+            <div class="pbar"><div class="pbar-fill" id="pm-bar" style="width:0%"></div></div>
+            <div class="row mt8">
+              <span class="txt-xs txt-muted" id="pm-pct-txt">0% done</span>
+              <div class="spacer"></div>
+              <span class="txt-xs txt-muted" id="pm-rem-txt">Need 0 more</span>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="ct mt8">Weekly Plan vs Actual</div>
+          <table style="width:100%;font-size:12px">
+            <thead><tr>
+              <th>Day</th><th class="tc">Plan</th><th class="tc">Actual</th><th class="tc">Δ</th>
+            </tr></thead>
+            <tbody id="week-dash-body">
+              <tr><td colspan="4" class="tc txt-muted txt-xs" style="padding:12px">No weekly plan yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="ct">Monthly Plan vs Actual <span class="txt-xs txt-muted">Apr–Mar</span></div>
+          <div class="chart-wrap"><canvas id="main-chart" style="width:100%;height:100%"></canvas></div>
+        </div>
+      </div>
+
+      <!-- PROGRAM BREAKDOWN + QUARTER OUTLOOK -->
+      <div class="g2 mb16">
+        <div class="card">
+          <div class="ct">Program Breakdown <span class="txt-xs txt-muted">YTD vs Annual</span></div>
+          <div id="prog-bars">
+            <!-- rendered by JS -->
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Quarterly Outlook</div>
+          <div class="qstrip" id="dash-qstrip"></div>
+          <div class="sep"></div>
+          <div class="ct mt8">Today's Entries <span id="dash-today-count" class="txt-xs txt-muted">0 entries</span></div>
+          <div id="dash-today-list" class="txt-xs txt-muted txt-center" style="padding:10px 0">No entries today yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DAILY ACTUALS ══ -->
+    <div class="page" id="page-actuals">
+      <div class="ph">
+        <div>
+          <div class="pht">Daily Actuals</div>
+          <div class="phs" id="a-today-label">Today</div>
+        </div>
+      </div>
+
+      <div class="g1-2">
+        <!-- ENTRY FORM -->
+        <div class="card">
+          <div class="ct">Add Entry</div>
+          <div class="fld"><label>Date</label><input type="date" id="a-date"></div>
+          <div class="fld"><label>Program</label>
+            <select id="a-prog" onchange="updateActualCourses()">
+              <!-- filled by JS -->
+            </select>
+          </div>
+          <div class="fld"><label>Course</label>
+            <select id="a-course"></select>
+          </div>
+          <div class="fld"><label>Count (Enrolments)</label><input type="number" id="a-count" placeholder="e.g. 25" min="1"></div>
+          <div class="fld"><label>Notes (optional)</label><textarea id="a-notes" rows="2" placeholder="Any relevant notes..."></textarea></div>
+          <div id="a-backdate-warn" class="alert alert-warn" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Backdated entry — ensure count is accurate before submitting.
+          </div>
+          <button class="btn btn-p" style="width:100%;justify-content:center" onclick="addActual()">+ Add Entry</button>
+        </div>
+
+        <!-- TODAY'S ENTRIES + MONTH LOG -->
+        <div>
+          <div class="card mb12">
+            <div class="ct">Today's Entries <span class="txt-xs txt-muted" id="today-count-label">0 entries · 0 total</span></div>
+            <div id="today-entries-list">
+              <div class="txt-xs txt-muted txt-center" style="padding:14px">No entries for today yet</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct">This Month Log <span class="txt-xs txt-muted" id="month-log-label">0 entries</span></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Program</th><th>Course</th><th class="tc">Count</th><th></th></tr></thead>
+                <tbody id="month-log-body">
+                  <tr><td colspan="5" class="tc txt-muted txt-xs" style="padding:16px">No entries this month</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WEEKLY PLAN ══ -->
+    <div class="page" id="page-weekly">
+      <div class="ph">
+        <div>
+          <div class="pht">Weekly Plan</div>
+          <div class="phs" id="weekly-week-label"></div>
+        </div>
+        <div class="row">
+          <span class="badge ba" id="w-status">Draft</span>
+          <label class="row" style="font-size:12px;cursor:pointer;gap:6px">
+            <input type="checkbox" id="w-sat" onchange="toggleSat()"> Include Saturday
+          </label>
+          <button class="btn btn-p btn-sm" onclick="submitWeeklyPlan()">Submit Plan</button>
+        </div>
+      </div>
+
+      <div id="weekly-overplan-warn" class="alert alert-warn" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="weekly-overplan-msg"></span>
+      </div>
+
+      <div class="card mb16">
+        <div class="ct">Current Week Grid <span class="txt-xs txt-muted">Enter planned enrolments per program per day</span></div>
+        <div class="tbl-wrap"><div id="weekgrid"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Past Weeks</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Week</th><th class="tc">AIP</th><th class="tc">IHOT</th><th class="tc">CTC</th><th class="tc">FDP</th><th class="tc">IMP</th><th class="tc">CSP</th><th class="tc">TVS/Govt</th><th class="tc">Total</th><th class="tc">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="txt-sm">26–31 May</td><td class="tc tmono">12</td><td class="tc tmono">8</td><td class="tc tmono">5</td><td class="tc tmono">6</td><td class="tc tmono">3</td><td class="tc tmono">4</td><td class="tc tmono">2</td><td class="tc tmono tbold">40</td><td class="tc"><span class="badge bg">Submitted</span></td></tr>
+              <tr><td class="txt-sm">19–24 May</td><td class="tc tmono">10</td><td class="tc tmono">7</td><td class="tc tmono">6</td><td class="tc tmono">5</td><td class="tc tmono">2</td><td class="tc tmono">5</td><td class="tc tmono">3</td><td class="tc tmono tbold">38</td><td class="tc"><span class="badge bg">Submitted</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PIPELINE ══ -->
+    <div class="page" id="page-pipeline">
+      <div class="ph">
+        <div>
+          <div class="pht">Pipeline</div>
+          <div class="phs">Track upcoming expected enrolments</div>
+        </div>
+        <button class="btn btn-p btn-sm" onclick="scrollToForm('pipe-form')">+ Add Deal</button>
+      </div>
+
+      <!-- PIPELINE KPIs -->
+      <div class="sr" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc sc-amber">
+          <div class="sc-label">This Month</div>
+          <div class="sc-val" id="pipe-month-val">0</div>
+          <div class="sc-sub">Expected enrolments</div>
+        </div>
+        <div class="sc sc-green">
+          <div class="sc-label">High Confidence</div>
+          <div class="sc-val" id="pipe-high-val">0</div>
+          <div class="sc-sub">Likely to convert</div>
+        </div>
+        <div class="sc">
+          <div class="sc-label">Total Active</div>
+          <div class="sc-val" id="pipe-total-val">0</div>
+          <div class="sc-sub" id="pipe-deals-sub">0 deals</div>
+        </div>
+      </div>
+
+      <!-- ADD PIPELINE FORM -->
+      <div class="card mb16" id="pipe-form">
+        <div class="ct">Add Pipeline Deal</div>
+        <div class="fg">
+          <div class="fld"><label>Program</label>
+            <select id="p-prog" onchange="updatePipeCourses()"><!-- filled by JS --></select>
+          </div>
+          <div class="fld"><label>Course</label>
+            <select id="p-course"></select>
+          </div>
+          <div class="fld"><label>Expected Month</label>
+            <select id="p-month" id="p-month"><!-- filled by JS --></select>
+          </div>
+          <div class="fld"><label>Expected Count</label><input type="number" id="p-count" placeholder="e.g. 30" min="1"></div>
+          <div class="fld"><label>Confidence</label>
+            <select id="p-conf">
+              <option>High</option>
+              <option selected>Medium</option>
+              <option>Low</option>
+            </select>
+          </div>
+          <div class="fld fg-wide"><label>Notes (optional)</label><input type="text" id="p-notes" placeholder="e.g. ITI Rajkot batch confirmed, awaiting PO"></div>
+        </div>
+        <button class="btn btn-p" onclick="addPipeline()">+ Add to Pipeline</button>
+      </div>
+
+      <!-- PIPELINE TABLE -->
+      <div class="card">
+        <div class="ct">Active Deals <span class="txt-xs txt-muted" id="pipe-table-count">0 deals</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Program</th><th>Course</th><th>Exp. Month</th><th class="tc">Count</th><th class="tc">Confidence</th><th>Notes</th><th>Action</th>
+            </tr></thead>
+            <tbody id="pipeline-body">
+              <tr><td colspan="8" class="tc txt-muted txt-xs" style="padding:20px">No pipeline deals yet. Add your first deal above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AOF REPORT ══ -->
+    <div class="page" id="page-aof">
+      <div class="ph">
+        <div>
+          <div class="pht">AOF Report</div>
+          <div class="phs">Annual Outlook Forecast — Plan vs Actual vs Outlook</div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchAofTab('overall',this)">Overall</button>
+        <button class="tab-btn" onclick="switchAofTab('aip',this)">AIP</button>
+        <button class="tab-btn" onclick="switchAofTab('ihot',this)">IHOT</button>
+        <button class="tab-btn" onclick="switchAofTab('ctc',this)">CTC</button>
+        <button class="tab-btn" onclick="switchAofTab('fdp',this)">FDP Online</button>
+        <button class="tab-btn" onclick="switchAofTab('imp',this)">IMP</button>
+        <button class="tab-btn" onclick="switchAofTab('csp',this)">CSP</button>
+        <button class="tab-btn" onclick="switchAofTab('tvs',this)">TVS/Govt</button>
+      </div>
+
+      <div id="aof-tab-overall">
+        <div class="card">
+          <div class="ct">Plan vs Actual vs Outlook — All Programs
+            <div class="row">
+              <span class="txt-xs" style="background:var(--blue-l);color:var(--blue);padding:2px 6px;border-radius:4px">Plan</span>
+              <span class="txt-xs" style="background:var(--accent-l);color:var(--accent);padding:2px 6px;border-radius:4px">Actual</span>
+              <span class="txt-xs" style="background:var(--amber-l);color:var(--amber);padding:2px 6px;border-radius:4px">Outlook</span>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th><th class="tc">Status</th></tr></thead>
+              <tbody id="aof-overall-body"></tbody>
+              <tfoot><tr>
+                <td style="font-weight:600;font-size:12px">Total</td>
+                <td class="tc tmono aof-plan" id="aof-tot-plan">0</td>
+                <td class="tc tmono aof-actual" id="aof-tot-actual">0</td>
+                <td class="tc tmono aof-outlook" id="aof-tot-outlook">0</td>
+                <td class="tc tmono" id="aof-tot-gap">0</td>
+                <td></td>
+              </tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="aof-tab-aip" style="display:none">
+        <div class="card"><div class="ct">AIP Program — Monthly Breakdown</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-aip-body"></tbody></table></div></div>
+      </div>
+      <div id="aof-tab-ihot" style="display:none"><div class="card"><div class="ct">IHOT Program</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-ihot-body"></tbody></table></div></div></div>
+      <div id="aof-tab-ctc" style="display:none"><div class="card"><div class="ct">CTC Program</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-ctc-body"></tbody></table></div></div></div>
+      <div id="aof-tab-fdp" style="display:none"><div class="card"><div class="ct">FDP Online Program</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-fdp-body"></tbody></table></div></div></div>
+      <div id="aof-tab-imp" style="display:none"><div class="card"><div class="ct">IMP Program</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-imp-body"></tbody></table></div></div></div>
+      <div id="aof-tab-csp" style="display:none"><div class="card"><div class="ct">CSP Program</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-csp-body"></tbody></table></div></div></div>
+      <div id="aof-tab-tvs" style="display:none"><div class="card"><div class="ct">CSP TVS &amp; Govt Gujarat Program</div><div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="tc aof-plan">Plan</th><th class="tc aof-actual">Actual</th><th class="tc aof-outlook">Outlook</th><th class="tc">GAP</th></tr></thead><tbody id="aof-tvs-body"></tbody></table></div></div></div>
+    </div>
+
+    <!-- ══ ANNUAL PLAN ══ -->
+    <div class="page" id="page-annual">
+      <div class="ph">
+        <div>
+          <div class="pht">Annual Plan</div>
+          <div class="phs" id="annual-fy-label">FY targets by program and month</div>
+        </div>
+        <div class="row">
+          <span class="badge br" id="annual-lock-badge">Unlocked</span>
+          <button class="btn btn-p btn-sm" id="annual-lock-btn" onclick="lockAnnualPlan()">Lock &amp; Submit</button>
+        </div>
+      </div>
+      <div class="alert alert-info mb16" id="annual-lock-banner" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Annual plan is locked and submitted. Contact your Mobilization Manager to request changes.
+      </div>
+
+        <div style="margin-bottom:14px">
+          <!-- Import buttons — supports separate Plan + AOF files OR one combined file -->
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <label style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;background:#1e4d2f;color:#fff;border-radius:8px;font-size:13px;font-weight:500;border:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Import Annual Plan
+              <input type="file" id="plan-file-input" accept=".xlsx,.xls" style="display:none" onchange="importSingleFile(this.files[0],'plan')">
+            </label>
+            <label style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;background:#1740c0;color:#fff;border-radius:8px;font-size:13px;font-weight:500;border:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Import AOF Actuals
+              <input type="file" id="aof-file-input" accept=".xlsx,.xls" style="display:none" onchange="importSingleFile(this.files[0],'aof')">
+            </label>
+            <label style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;background:#fff;color:#6b6960;border-radius:8px;font-size:13px;font-weight:500;border:1px solid #cbc7bc">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Import Combined File
+              <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none" onchange="handleExcelImport(this.files[0])">
+            </label>
+          </div>
+          <div style="font-size:11px;color:#6b6960;line-height:1.6">
+            <b>Annual Plan</b> = your Plan Sheet file (sets targets) &nbsp;·&nbsp;
+            <b>AOF Actuals</b> = your AOF file (imports actual enrolments to dashboard) &nbsp;·&nbsp;
+            <b>Combined</b> = one file with both sheets
+          </div>
+        </div>
+
+<!-- Import mode choice modal -->
+        <div id="import-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center">
+          <div style="background:#fff;border-radius:16px;padding:28px 32px;width:420px;max-width:95vw;box-shadow:0 8px 40px rgba(0,0,0,.18)">
+            <div style="font-weight:700;font-size:16px;margin-bottom:6px">How do you want to use this Excel?</div>
+            <div style="font-size:13px;color:#6b6960;margin-bottom:22px">Choose what happens with the data in this file.</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button onclick="confirmImport('reference')" style="text-align:left;padding:14px 16px;border:1.5px solid #e2e0d8;border-radius:10px;background:#fafaf8;cursor:pointer;font-family:inherit">
+                <div style="font-weight:600;font-size:13px;margin-bottom:3px">📋 Reference only — store &amp; export</div>
+                <div style="font-size:12px;color:#6b6960">File is stored as-is. You can export it later. <b>Nothing</b> is added to your dashboard, actuals, or annual plan.</div>
+              </button>
+              <button onclick="confirmImport('data')" style="text-align:left;padding:14px 16px;border:1.5px solid #2d5a3d;border-radius:10px;background:#e8f0eb;cursor:pointer;font-family:inherit">
+                <div style="font-weight:600;font-size:13px;margin-bottom:3px">📊 Import to dashboard</div>
+                <div style="font-size:12px;color:#3d5a46">Annual plan targets are set from <b>Plan Sheet</b>. Actual numbers from <b>AOF</b> are added to your actuals log and all dashboards update. You can also export the file later.</div>
+              </button>
+            </div>
+            <button onclick="closeImportModal()" style="margin-top:16px;width:100%;padding:9px;background:#f5f4f0;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;color:#6b6960">Cancel</button>
+          </div>
+        </div>
+      <div class="card">
+        <div class="ct">Annual Targets by Program <span class="txt-xs txt-muted" id="annual-range-label"></span>
+          <span class="txt-xs txt-muted">Grand Total: <span id="apt-grand" class="fw6 tmono">0</span></span>
+        </div>
+        <div class="tbl-wrap" id="annual-table-wrap"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="twrap"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// LOCAL-STORAGE DATA LAYER  (replaces Supabase — same API shape)
+// All three portals share one localStorage key 'st_db'
+// ═══════════════════════════════════════════════════════════════════
+const DB_KEY = 'st_db';
+
+function dbRead() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY) || '{}'); } catch(e) { return {}; }
+}
+function dbWrite(db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  // Notify other tabs/portals open in same browser
+  try { new BroadcastChannel('st_db_update').postMessage({ts: Date.now()}); } catch(e) {}
+}
+function dbTable(name) {
+  const db = dbRead();
+  if (!db[name]) db[name] = [];
+  return db[name];
+}
+function dbTableSave(name, rows) {
+  const db = dbRead();
+  db[name] = rows;
+  dbWrite(db);
+}
+
+// Seed demo profiles if none exist
+function seedProfiles() {
+  const db = dbRead();
+  if (db.profiles && db.profiles.length) return;
+  db.profiles = [
+    {id:'AM1', name:'Rajiv Mehta',  role:'AM', territory:'Ahmedabad',     password:'am1pass', email:'am1@salestrack.in'},
+    {id:'AM2', name:'Priya Shah',   role:'AM', territory:'Surat',          password:'am2pass', email:'am2@salestrack.in'},
+    {id:'AM3', name:'Anil Desai',   role:'AM', territory:'Surat Interior', password:'am3pass', email:'am3@salestrack.in'},
+    {id:'AM4', name:'Meena Patel',  role:'AM', territory:'Rajkot',         password:'am4pass', email:'am4@salestrack.in'},
+    {id:'AM5', name:'Kiran Joshi',  role:'AM', territory:'Vadodara',       password:'am5pass', email:'am5@salestrack.in'},
+    {id:'AM6', name:'Suresh Rao',   role:'AM', territory:'North Gujarat',  password:'am6pass', email:'am6@salestrack.in'},
+    {id:'MM1', name:'Vikram Singh', role:'MM', territory:'All Regions',    password:'mmpass', email:'mm@salestrack.in'},
+    {id:'MGT1',name:'Anand Gupta',  role:'Management', territory:'',       password:'mgtpass', email:'mgmt@salestrack.in'},
+  ];
+  dbWrite(db);
+}
+
+// ── CRUD helpers ────────────────────────────────────────────────────
+function dbInsert(table, row) {
+  const rows = dbTable(table);
+  if (!row.id) row.id = table + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  if (!row.created_at) row.created_at = new Date().toISOString();
+  rows.push(row);
+  dbTableSave(table, rows);
+  return { data: row, error: null };
+}
+
+function dbUpsert(table, newRows, conflictKeys) {
+  let rows = dbTable(table);
+  newRows.forEach(nr => {
+    const idx = rows.findIndex(r => conflictKeys.every(k => r[k] === nr[k]));
+    if (idx >= 0) rows[idx] = { ...rows[idx], ...nr };
+    else { if(!nr.id) nr.id = table+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); rows.push(nr); }
+  });
+  dbTableSave(table, rows);
+  return { data: newRows, error: null };
+}
+
+function dbUpdate(table, where, updates) {
+  const rows = dbTable(table);
+  rows.forEach((r, i) => {
+    if (Object.entries(where).every(([k,v]) => r[k] === v)) rows[i] = { ...r, ...updates };
+  });
+  dbTableSave(table, rows);
+  return { data: null, error: null };
+}
+
+function dbDelete(table, where) {
+  let rows = dbTable(table);
+  rows = rows.filter(r => !Object.entries(where).every(([k,v]) => r[k] === v));
+  dbTableSave(table, rows);
+  return { data: null, error: null };
+}
+
+function dbSelect(table, filters={}) {
+  let rows = dbTable(table);
+  Object.entries(filters).forEach(([k,v]) => {
+    if (v && v.__op === 'gte') rows = rows.filter(r => r[k] >= v.val);
+    else if (v && v.__op === 'neq') rows = rows.filter(r => r[k] !== v.val);
+    else if (v && v.__op === 'eq')  rows = rows.filter(r => r[k] === v.val);
+    else if (v !== undefined) rows = rows.filter(r => r[k] === v);
+  });
+  return { data: rows, error: null };
+}
+
+// Live update listener — re-render when another tab writes
+try {
+  const _bc = new BroadcastChannel('st_db_update');
+  _bc.onmessage = () => { if (typeof onDbUpdate === 'function') onDbUpdate(); };
+} catch(e) {}
+
+// Fake auth session (stored in sessionStorage so it clears on tab close)
+const AUTH_KEY = 'st_session';
+function getSession() {
+  try { return JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null'); } catch(e) { return null; }
+}
+function setSession(user) { sessionStorage.setItem(AUTH_KEY, JSON.stringify(user)); }
+function clearSession() { sessionStorage.removeItem(AUTH_KEY); }
+
+// Excel Import helpers — SheetJS loaded on demand
+let XLSX_LIB = null;
+async function ensureXLSX() {
+  if (XLSX_LIB) return XLSX_LIB;
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => { XLSX_LIB = window.XLSX; res(XLSX_LIB); };
+    s.onerror = () => rej(new Error('SheetJS load failed'));
+    document.head.appendChild(s);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXCEL IMPORT (AM Portal)
+// Plan Sheet  → annual_plan table + PROGS.plan
+// AOF Sheet   → actuals table (actual col per month per course)
+// ═══════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════
+// EXCEL IMPORT — Two modes: reference-only OR import to dashboard
+// Plan Sheet: col A=code(P1/1.1), col B=label, cols C-N=Apr-Mar monthly plan
+// AOF Sheet:  col A=code, col B=label, cols C onwards = pairs (Plan,Actual) per month
+// ═══════════════════════════════════════════════════════════════════
+const PROG_CODE_MAP = {
+  'P1':'AIP','P2':'IHOT','P3':'CTC','P4':'FDP','P5':'IMP','P6':'CSP','P7':'TVS'
+};
+// Plan sheet: months at cols 2–13 (0-indexed C=Apr through N=Mar)
+const MONTH_COLS_PLAN = [2,3,4,5,6,7,8,9,10,11,12,13];
+
+// Pending file waiting for user mode choice
+let _pendingImportFile = null;
+let _pendingImportHint = null;
+
+function triggerImport() {
+  document.getElementById('excel-file-input').value = '';
+  document.getElementById('excel-file-input').click();
+}
+
+function handleExcelImport(file) {
+  if (!file) return;
+  _pendingImportFile = file;
+  _pendingImportHint = 'auto';
+  // Show modal asking what to do with the file
+  const modal = document.getElementById('import-modal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeImportModal() {
+  const modal = document.getElementById('import-modal');
+  if (modal) modal.style.display = 'none';
+  _pendingImportFile = null;
+}
+
+async function confirmImport(mode) {
+  closeImportModal();
+  if (!_pendingImportFile) return;
+  const file = _pendingImportFile;
+  const hint = _pendingImportHint || 'auto'; // 'plan', 'aof', or 'auto'
+  _pendingImportFile = null;
+  _pendingImportHint = null;
+  await runFileImport(file, hint, mode);
+}
+
+// Called directly for single-purpose file buttons (no modal needed)
+async function importSingleFile(file, hint) {
+  if (!file) return;
+  await runFileImport(file, hint, 'data');
+}
+
+// Core import engine — handles all cases
+async function runFileImport(file, hint, mode) {
+  try {
+    toast('Reading ' + file.name + '…', 'ok');
+    await ensureXLSX();
+    const buf = await file.arrayBuffer();
+    const wb  = XLSX_LIB.read(buf, {type:'array'});
+    const sheetNames = wb.SheetNames;
+    console.log('[Import] File:', file.name, '| Sheets:', sheetNames, '| hint:', hint, '| mode:', mode);
+
+    // ── Store metadata ───────────────────────────────────────────
+    dbInsert('excel_refs', {
+      id: 'ref_' + Date.now(),
+      am_id: window._USER.id, filename: file.name,
+      filesize: file.size, imported_at: new Date().toISOString(),
+      hint, mode
+    });
+
+    if (mode === 'reference') {
+      toast('✓ ' + file.name + ' stored as reference', 'ok');
+      return;
+    }
+
+    // ── Detect which sheets are present ────────────────────────
+    const isPlanSheet  = n => /plan/i.test(n);
+    const isAOFSheet   = n => /aof|actual/i.test(n) || n === 'Sheet1';
+
+    let planSheetName = null, aofSheetName = null;
+
+    if (hint === 'plan') {
+      // User explicitly said this is a Plan file — use first sheet
+      planSheetName = sheetNames.find(isPlanSheet) || sheetNames[0];
+    } else if (hint === 'aof') {
+      // User explicitly said this is an AOF file — use first sheet
+      aofSheetName = sheetNames.find(isAOFSheet) || sheetNames[0];
+    } else {
+      // Auto-detect: look for Plan Sheet and AOF sheet
+      planSheetName = sheetNames.find(isPlanSheet);
+      aofSheetName  = sheetNames.find(n => isAOFSheet(n) && n !== planSheetName);
+      // If only one sheet and no plan sheet found, it might be AOF
+      if (!planSheetName && !aofSheetName && sheetNames.length === 1) {
+        aofSheetName = sheetNames[0];
+      }
+    }
+
+    console.log('[Import] Using plan sheet:', planSheetName, '| aof sheet:', aofSheetName);
+
+    let planCount = 0, aofCount = 0;
+
+    // ════ PLAN SHEET IMPORT ═════════════════════════════════════
+    if (planSheetName) {
+      const ws   = wb.Sheets[planSheetName];
+      const rows = XLSX_LIB.utils.sheet_to_json(ws, {header:1, defval:null});
+      let currentProgId = null;
+      const planRows = [];
+
+      for (const row of rows) {
+        if (!row || row[0] == null) continue;
+        // Convert to string — handles both string 'P1' and any numeric codes
+        const cell0 = String(row[0]).trim().toUpperCase();
+
+        // Skip non-data rows
+        if (/^(ANNUAL|ACCOUNT|TERRITORY|LEGEND|ADD NEW|OVERALL|SUMMARY|#|★|➕)/.test(cell0)) continue;
+        if (cell0 === '' || cell0 === 'NULL') continue;
+
+        // Program row: P1 .. P7
+        const progId = PROG_CODE_MAP[cell0];
+        if (progId) {
+          currentProgId = progId;
+          // Plan Sheet: col A=code, col B=label, col C(idx2)=Apr ... col N(idx13)=Mar
+          const monthVals = [2,3,4,5,6,7,8,9,10,11,12,13].map(ci => {
+            const v = row[ci];
+            return (typeof v === 'number' && isFinite(v)) ? Math.round(v) : 0;
+          });
+          // Update in-memory PROGS immediately
+          const prog = PROGS.find(p => p.id === progId);
+          if (prog) prog.plan = [...monthVals];
+          // Write to DB
+          const dbRow = { am_id: window._USER.id, program_id: progId, fy: getCurrentFY(), locked: false };
+          monthVals.forEach((v, i) => { dbRow['month_' + i] = v; });
+          planRows.push(dbRow);
+          planCount++;
+        }
+      }
+
+      if (planRows.length) {
+        dbUpsert('annual_plan', planRows, ['am_id','program_id','fy']);
+        console.log('[Import] Plan: upserted', planRows.length, 'rows');
+      }
+    }
+
+    // ════ AOF SHEET IMPORT ══════════════════════════════════════
+    if (aofSheetName) {
+      const ws   = wb.Sheets[aofSheetName];
+      const rows = XLSX_LIB.utils.sheet_to_json(ws, {header:1, defval:null});
+      let currentProgId = null;
+      let lastCourseCode = null;
+
+      // Existing actuals for dedup
+      const existingActs  = dbSelect('actuals', {am_id: window._USER.id}).data;
+      const dupKey        = e => e.program_id + '|' + e.course + '|' + e.entry_date;
+      const existingKeys  = new Set(existingActs.filter(e=>e.source==='excel').map(dupKey));
+
+      // AOF column layout (confirmed from actual file structure):
+      // Month headers in R7: Apr'26 at col_idx 2, May'26 at col_idx 4, Jun'26 at col_idx 6...
+      // For month index mi (0=Apr, 1=May, 2=Jun ...):
+      //   Plan   col = 2 + mi*2      (even)
+      //   Actual col = 2 + mi*2 + 1  (odd)   ← we import this
+      const actualCol = mi => 2 + mi * 2 + 1;
+
+      const monthToDate = mi => {
+        const calMonth = (mi + 3) % 12;
+        const yr = mi <= 8 ? getFYStartYear() : getFYStartYear() + 1;
+        return yr + '-' + String(calMonth + 1).padStart(2, '0') + '-15';
+      };
+
+      for (const row of rows) {
+        if (!row) continue;
+
+        // Handle null col-A rows (some courses in P6 have no code in col A)
+        // If col A is null but col B has a course label and we have a currentProgId, treat as course row
+        const rawA   = row[0];
+        const cell0  = rawA != null ? String(rawA).trim().toUpperCase() : '';
+        const rawB   = String(row[1] || '').trim();
+
+        // Skip header / summary / legend rows
+        if (/^(ACTUAL|OUTLOOK|FORECAST|SUMMARY|ACCOUNT|TERRITORY|OVERALL|ADD NEW|📋|✅|🔵|🔮|⚠|#)/.test(cell0)) continue;
+        if (/^[★➕]/.test(cell0)) continue;
+        if (rawB.includes('PLAN  (Full Year)') || rawB.includes('ACTUALS  (Full Year)')) continue;
+
+        // Program row: P1..P7
+        const progId = cell0 ? PROG_CODE_MAP[cell0] : null;
+        if (progId) { currentProgId = progId; lastCourseCode = null; continue; }
+
+        // Course row detection:
+        // Pattern 1: col A = "1.1", "2.3", "6.5" etc (string or float)
+        // Pattern 2: col A = null, col B = "↳ Some Course Name" with currentProgId set
+        let courseName = null;
+        if (rawA != null) {
+          const rawCode = String(rawA).trim();
+          if (/^\d+\.?\d*$/.test(rawCode) && currentProgId) {
+            // Numeric course code — clean course name from col B
+            const cleanB = rawB.replace(/[↳▶✓★➕⚠📋✅🔵🔮]/g, '').replace(/\s+/g, ' ').trim();
+            courseName = cleanB || rawCode;
+            lastCourseCode = rawCode;
+          }
+        } else if (rawB && currentProgId && rawB.includes('↳')) {
+          // null col A but has course label — continuation courses in P6
+          const cleanB = rawB.replace(/[↳▶✓★➕⚠📋✅🔵🔮]/g, '').replace(/\s+/g, ' ').trim();
+          if (cleanB) courseName = cleanB;
+        }
+
+        if (!courseName || !currentProgId) continue;
+
+        // Read actual values for each month
+        for (let mi = 0; mi < 12; mi++) {
+          const v     = row[actualCol(mi)];
+          const count = (typeof v === 'number' && isFinite(v)) ? Math.round(v) : 0;
+          if (count <= 0) continue;
+
+          const entryDate = monthToDate(mi);
+          const rec = {
+            am_id: window._USER.id, entry_date: entryDate,
+            program_id: currentProgId, course: courseName,
+            count, notes: 'Imported from AOF', source: 'excel',
+            created_at: new Date().toISOString()
+          };
+          const key = dupKey(rec);
+          if (!existingKeys.has(key)) {
+            dbInsert('actuals', rec);
+            existingKeys.add(key);
+            aofCount++;
+          }
+        }
+      }
+      console.log('[Import] AOF: inserted', aofCount, 'actual records');
+    }
+
+    // ── Reload and re-render ────────────────────────────────────
+    await loadAnnualPlan();
+    await loadActuals();
+    renderAll();
+    if (typeof updateAnnualTotals === 'function') updateAnnualTotals();
+    if (typeof renderAnnualPlan   === 'function') renderAnnualPlan();
+
+    const parts = [];
+    if (planCount) parts.push('✓ ' + planCount + ' program plans set');
+    if (aofCount)  parts.push('✓ ' + aofCount  + ' actual entries imported');
+    if (!parts.length) {
+      if (planSheetName && !planCount) parts.push('⚠ No P1–P7 rows found in plan sheet');
+      if (aofSheetName  && !aofCount)  parts.push('⚠ No actual values found in AOF sheet');
+      if (!planSheetName && !aofSheetName) parts.push('⚠ Could not identify Plan Sheet or AOF sheet in this file');
+    }
+    toast(parts.join(' · '), (planCount || aofCount) ? 'ok' : 'warn');
+
+  } catch(err) {
+    toast('Import failed: ' + err.message, 'warn');
+    console.error('[Import] Error:', err);
+  }
+}
+
+
+// ════════════════════════════════════════════════════════════
+// DATA CONFIG
+// ════════════════════════════════════════════════════════════
+const MONTHS = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+
+// ═══════════════════════════════════════════════════════════════════
+// DYNAMIC DATE HELPERS  — all dates computed from real clock
+// ═══════════════════════════════════════════════════════════════════
+function getCurrentFY() {
+  const now = new Date(), yr = now.getFullYear();
+  return now.getMonth() >= 3 ? yr+'-'+String(yr+1).slice(2) : (yr-1)+'-'+String(yr).slice(2);
+}
+function getFYStartYear() {
+  const now = new Date();
+  return now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+}
+// mi = 0 (Apr) … 11 (Mar)
+function monthYY(mi) {
+  const fyStart = getFYStartYear();
+  return String(mi <= 8 ? fyStart : fyStart + 1).slice(2);
+}
+function getMonthLabel(mi) { return MONTHS[mi] + " '" + monthYY(mi); }
+function pipeMonthLabel(mi) { return MONTHS[mi] + " '" + monthYY(mi); }
+function getCurrentMonthIdx() { return (new Date().getMonth() - 3 + 12) % 12; }
+function getCurrentFYStart() {
+  return getFYStartYear() + '-04-01';
+}
+function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+function getMondayOfCurrentWeek() {
+  const d = new Date(), day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(new Date().setDate(diff)).toISOString().split('T')[0];
+}
+function getWeekLabel() {
+  const mon = new Date(), day = mon.getDay();
+  mon.setDate(mon.getDate() - (day === 0 ? 6 : day - 1));
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  const fmt = d => d.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+  return fmt(mon) + '–' + fmt(fri) + ' ' + fri.getFullYear();
+}
+function getWeekNumber() {
+  const now = new Date();
+  const fyStart = new Date(getFYStartYear(), 3, 1); // Apr 1
+  const diff = Math.floor((now - fyStart) / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(1, diff + 1);
+}
+function getFYLabel() {
+  const s = getFYStartYear();
+  return s + '-' + String(s + 1).slice(2);
+}
+function getCurQuarter() {
+  return ['Q1','Q1','Q1','Q2','Q2','Q2','Q3','Q3','Q3','Q4','Q4','Q4'][getCurrentMonthIdx()];
+}
+function getCurQuarterLabel() {
+  return getCurQuarter() + ': ' + ['Apr–Jun','Apr–Jun','Apr–Jun','Jul–Sep','Jul–Sep','Jul–Sep','Oct–Dec','Oct–Dec','Oct–Dec','Jan–Mar','Jan–Mar','Jan–Mar'][getCurrentMonthIdx()];
+}
+function buildPipelineMonthOptions() {
+  // Returns all 10 remaining months from current month through end of FY
+  const mi = getCurrentMonthIdx();
+  let html = '';
+  for (let i = mi; i < 12; i++) {
+    const q = ['Q1','Q1','Q1','Q2','Q2','Q2','Q3','Q3','Q3','Q4','Q4','Q4'][i];
+    html += `<option data-q="${q}">${getMonthLabel(i)}</option>`;
+  }
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DATA LIFECYCLE MANAGER
+// Runs on every portal load — cleans stale data safely
+// ═══════════════════════════════════════════════════════════════════
+function runLifecycle() {
+  const db = dbRead();
+  const today = getTodayStr();
+  const fy    = getCurrentFY();
+
+  // ── 1. WEEKLY PLANS: keep only last 8 weeks ──────────────────────
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 56); // 8 weeks back
+  const cutoffStr = cutoff.toISOString().split('T')[0];
+  if (db.weekly_plans) {
+    const before = db.weekly_plans.length;
+    db.weekly_plans = db.weekly_plans.filter(w => w.week_start >= cutoffStr);
+    if (db.weekly_plans.length < before) console.log('[lifecycle] pruned', before - db.weekly_plans.length, 'old weekly plans');
+  }
+
+  // ── 2. PIPELINE: auto-expire deals whose expected month has passed ─
+  // Build a set of past month labels (any month whose end date < today)
+  if (db.pipeline) {
+    const fyStart = getFYStartYear();
+    db.pipeline.forEach(deal => {
+      if (deal.status !== 'active') return;
+      // expected_month is like "Jun '26" — parse it
+      const parts = deal.expected_month ? deal.expected_month.split(" '") : null;
+      if (!parts || parts.length < 2) return;
+      const mName = parts[0]; const yy = parseInt(parts[1]);
+      const fullYear = yy >= 50 ? 1900 + yy : 2000 + yy;
+      const mIdx = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(mName);
+      if (mIdx < 0) return;
+      // Last day of that month
+      const lastDay = new Date(fullYear, mIdx + 1, 0).toISOString().split('T')[0];
+      if (lastDay < today) {
+        deal.status = 'expired';
+        deal.expired_at = today;
+      }
+    });
+  }
+
+  // ── 3. PIPELINE ARCHIVE: move converted/lost/expired > 60 days old ─
+  if (db.pipeline) {
+    const archiveCutoff = new Date();
+    archiveCutoff.setDate(archiveCutoff.getDate() - 60);
+    const archiveCutoffStr = archiveCutoff.toISOString().split('T')[0];
+    const toArchive = db.pipeline.filter(d =>
+      d.status !== 'active' &&
+      (d.expired_at || d.updated_at || d.created_at || '') < archiveCutoffStr
+    );
+    if (toArchive.length) {
+      if (!db.pipeline_archive) db.pipeline_archive = [];
+      db.pipeline_archive.push(...toArchive);
+      db.pipeline = db.pipeline.filter(d =>
+        !(d.status !== 'active' &&
+          (d.expired_at || d.updated_at || d.created_at || '') < archiveCutoffStr)
+      );
+      console.log('[lifecycle] archived', toArchive.length, 'pipeline deals');
+    }
+  }
+
+  // ── 4. EXCEL REFS: cap to last 3 per AM ──────────────────────────
+  if (db.excel_refs && db.excel_refs.length > 3) {
+    // sort by imported_at desc, keep last 3
+    db.excel_refs.sort((a,b) => (b.imported_at||'').localeCompare(a.imported_at||''));
+    db.excel_refs = db.excel_refs.slice(0, 3);
+    console.log('[lifecycle] trimmed excel_refs to 3');
+  }
+
+  // ── 5. MONTHLY CLOSE: record last-run month to avoid re-running ──
+  const lastCloseKey = 'st_last_close';
+  const curMonthKey = getFYStartYear() + '-' + String(getCurrentMonthIdx()).padStart(2,'0');
+  let lastClose = '';
+  try { lastClose = localStorage.getItem(lastCloseKey) || ''; } catch(e) {}
+  if (lastClose !== curMonthKey) {
+    // First run of this month — nothing extra needed beyond above
+    // (actuals are kept forever, filtered by FY on read)
+    try { localStorage.setItem(lastCloseKey, curMonthKey); } catch(e) {}
+  }
+
+  dbWrite(db);
+}
+
+// ── MM_STATE PERSISTENCE ─────────────────────────────────────────────
+const MM_STATE_KEY = 'st_mm_state';
+function loadMMState() {
+  try {
+    const raw = localStorage.getItem(MM_STATE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+function saveMMState(state) {
+  try {
+    // Only persist serialisable parts (drop functions if any crept in)
+    const toSave = {
+      weekReviewNotes: state.weekReviewNotes || {},
+      reviewStatuses:  state.reviewStatuses  || {},
+      escalations:     state.escalations     || [],
+      aofComments:     state.aofComments     || {},
+      mobilization:    state.mobilization    || []
+    };
+    localStorage.setItem(MM_STATE_KEY, JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+
+const CURR_MONTH_IDX = getCurrentMonthIdx();
+
+const PROGS = [
+  { id:'AIP', label:'AIP', color:'#2d5a3d',
+    courses:['1.1 – ½ Day ITI','1.2 – ½ Day Diploma/Degree','1.3 – Online','1.4 – ½ Week ITI & 12th','1.5 – ½ Week Diploma','1.6 – 3 Week & Above','1.7'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] },
+  { id:'IHOT', label:'IHOT', color:'#1d4ed8',
+    courses:['2.1','2.2','2.3','2.4','2.5','2.6'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] },
+  { id:'CTC', label:'CTC', color:'#7c3aed',
+    courses:['3.1','3.2','3.3','3.4','3.5'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] },
+  { id:'FDP', label:'FDP Online', color:'#b35c00',
+    courses:['4.1','4.2','4.3','4.4','4.5','4.6'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] },
+  { id:'IMP', label:'IMP', color:'#0f7c72',
+    courses:['5.1','5.2','5.3','5.4','5.5'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] },
+  { id:'CSP', label:'CSP', color:'#c026d3',
+    courses:['Retail','Advanced Arc Welding','CNC Machining','EV 2/3 Wheeler','Industrial Automation','Industrial 3D Printing','Robotics & Automation','EV Battery Specialist'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] },
+  { id:'TVS', label:'CSP TVS/Govt', color:'#dc2626',
+    courses:['7.1','7.2','7.3','7.4','7.5'],
+    plan:[0,0,0,0,0,0,0,0,0,0,0,0] }
+];
+
+// ── QUARTER MAP ──
+const QMAP = {'Apr':'Q1','May':'Q1','Jun':'Q1','Jul':'Q2','Aug':'Q2','Sep':'Q2','Oct':'Q3','Nov':'Q3','Dec':'Q3','Jan':'Q4','Feb':'Q4','Mar':'Q4'};
+const QUARTERS = {Q1:[0,1,2],Q2:[3,4,5],Q3:[6,7,8],Q4:[9,10,11]};
+
+// ── STATE ──
+const STATE = {
+  actuals: [],    // {date, prog, course, count, notes, time}
+  pipeline: [],   // {prog, course, month, quarter, count, conf, notes, status}
+  weekPlan: {},   // prog -> [d0,d1,d2,d3,d4,d5]
+  annualLocked: false,
+  includeSat: false
+};
+
+// ── HELPERS ──
+const $ = id => document.getElementById(id);
+const set = (id, v) => { const e=$(id); if(e) e.textContent = v; };
+
+function getAnnualTarget() {
+  return PROGS.reduce((s,p)=>s+p.plan.reduce((a,b)=>a+b,0),0);
+}
+function getMonthTarget(mi) {
+  return PROGS.reduce((s,p)=>s+(p.plan[mi]||0),0);
+}
+function getProgMonthTarget(pid, mi) {
+  const p = PROGS.find(x=>x.id===pid);
+  return p ? (p.plan[mi]||0) : 0;
+}
+function getYTDActuals() {
+  return STATE.actuals.reduce((s,e)=>s+e.count,0);
+}
+function getMonthActuals(mi) {
+  return STATE.actuals.filter(e=>monthIdxFromDate(e.date)===mi).reduce((s,e)=>s+e.count,0);
+}
+function getProgYTD(pid) {
+  return STATE.actuals.filter(e=>e.prog===pid).reduce((s,e)=>s+e.count,0);
+}
+function getProgMonthActual(pid, mi) {
+  return STATE.actuals.filter(e=>e.prog===pid && monthIdxFromDate(e.date)===mi).reduce((s,e)=>s+e.count,0);
+}
+function getPipelineSum(filter) {
+  return STATE.pipeline.filter(d=>d.status==='active'&&(filter?filter(d):true)).reduce((s,d)=>s+d.count,0);
+}
+function getPipelineWeighted(filter) {
+  return STATE.pipeline.filter(d=>d.status==='active'&&(filter?filter(d):true)).reduce((s,d)=>{
+    const w = d.conf==='High'?1:d.conf==='Medium'?.7:.4;
+    return s + Math.round(d.count*w);
+  },0);
+}
+function monthIdxFromDate(dateStr) {
+  if(!dateStr) return CURR_MONTH_IDX;
+  const d = new Date(dateStr);
+  const m = d.getMonth(); // 0=Jan
+  // FY starts April (month 3)
+  return (m - 3 + 12) % 12;
+}
+function getWorkingDaysLeft() {
+  const today = new Date();
+  const end = new Date(today.getFullYear(), today.getMonth()+1, 0);
+  let count = 0;
+  for(let d=new Date(today);d<=end;d.setDate(d.getDate()+1)){
+    const day=d.getDay();
+    if(day!==0&&day!==6) count++;
+  }
+  return count;
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER ALL
+// ════════════════════════════════════════════════════════════
+function renderAll() {
+  renderDashboard();
+  renderAOF();
+  refreshPipelineStats();
+  updateAnnualTotals();
+}
+
+// ── DASHBOARD ──
+function renderDashboard() {
+  const ytd = getYTDActuals();
+  const ann = getAnnualTarget();
+  const mActual = getMonthActuals(getCurrentMonthIdx());
+  const mPlan = getMonthTarget(getCurrentMonthIdx());
+  const pipe = getPipelineSum(d=>d.month===pipeMonthLabel(getCurrentMonthIdx()));
+  const pipeDeals = STATE.pipeline.filter(d=>d.status==='active'&&d.month===pipeMonthLabel(getCurrentMonthIdx())).length;
+  const gap = Math.max(0, ann - ytd - getPipelineSum());
+
+  set('kpi-target', ann);
+  set('kpi-ytd', ytd);
+  set('kpi-ytd-pct', Math.round(ytd/ann*100)+'% of target');
+  set('kpi-month', mActual);
+  set('kpi-month-plan', 'Plan: '+mPlan);
+  set('kpi-pipe', pipe);
+  set('kpi-pipe-deals', pipeDeals+' deal'+(pipeDeals!==1?'s':''));
+  set('kpi-gap', gap);
+
+  // Month progress bar
+  const pct = mPlan>0?Math.min(100,Math.round(mActual/mPlan*100)):0;
+  set('pm-actual', mActual); set('pm-plan', mPlan);
+  set('pm-pct-txt', pct+'% done');
+  set('pm-rem-txt', 'Need '+(Math.max(0,mPlan-mActual))+' more');
+  const bar = $('pm-bar');
+  if(bar){ bar.style.width=pct+'%'; bar.className='pbar-fill '+(pct>=100?'':pct>=60?'':'red'); }
+
+  // Days remaining pill
+  const drl = getWorkingDaysLeft();
+  const pill = $('days-rem-pill');
+  if(pill){pill.textContent=drl+' days left';pill.className='days-rem '+(drl>7?'ok':drl>3?'warn':'crit');}
+
+  // GAP card color
+  const gapCard = document.querySelector('.sc-red');
+  if(gapCard){ gapCard.className='sc '+(gap===0?'sc-green':'sc-red'); }
+
+  // Program breakdown bars
+  const pb = $('prog-bars');
+  if(pb){
+    pb.innerHTML = PROGS.map(p=>{
+      const ytdP = getProgYTD(p.id);
+      const annP = p.plan.reduce((a,b)=>a+b,0);
+      const pct = annP>0?Math.min(100,Math.round(ytdP/annP*100)):0;
+      const cls = pct>=80?'':pct>=50?'amber':'red';
+      return `<div class="prog-row">
+        <div class="prog-name">${p.label}</div>
+        <div class="prog-bar"><div class="pbar"><div class="pbar-fill ${cls}" style="width:${pct}%"></div></div></div>
+        <div class="prog-pct">${pct}%</div>
+        <div class="prog-num">${ytdP}/${annP}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Quarterly strip
+  renderQtrStrip('dash-qstrip');
+
+  // Today's entries
+  const today = new Date().toISOString().split('T')[0];
+  const todayE = STATE.actuals.filter(e=>e.date===today);
+  const todaySum = todayE.reduce((s,e)=>s+e.count,0);
+  set('dash-today-count', todayE.length+' entries');
+  const dtl = $('dash-today-list');
+  if(dtl){
+    if(!todayE.length){ dtl.innerHTML='<div class="txt-xs txt-muted txt-center" style="padding:8px">No entries today yet</div>'; }
+    else { dtl.innerHTML=todayE.map(e=>`<div class="row" style="padding:4px 0;border-bottom:1px solid var(--border2)"><span class="txt-xs fw6">${e.prog}</span><span class="txt-xs txt-muted">${e.course}</span><div class="spacer"></div><span class="badge bg">${e.count}</span></div>`).join('')+
+      `<div class="row mt8"><div class="spacer"></div><span class="txt-xs txt-muted">Total today: <b>${todaySum}</b></span></div>`; }
+  }
+
+  // Week plan vs actual table in dashboard
+  drawWeekDashTable();
+
+  // Chart
+  drawChart();
+}
+
+
+
+function renderQtrStrip(containerId) {
+  const c = $(containerId);
+  if(!c) return;
+  const curQ = QMAP[MONTHS[getCurrentMonthIdx()]];
+  c.innerHTML = Object.entries(QUARTERS).map(([q,mIdxs])=>{
+    const qPlan = mIdxs.reduce((s,mi)=>s+getMonthTarget(mi),0);
+    const qActual = mIdxs.reduce((s,mi)=>s+getMonthActuals(mi),0);
+    const qPipe = getPipelineSum(d=>mIdxs.includes(MONTHS.indexOf(d.month.split(' ')[0])));
+    const isCur = q===curQ;
+    return `<div class="qcard${isCur?' cur':''}">
+      <div class="qcard-label">${q}</div>
+      <div class="qcard-val">${qActual+qPipe}</div>
+      <div class="qcard-sub">Plan: ${qPlan} · Act: ${qActual} · Pipe: ${qPipe}</div>
+    </div>`;
+  }).join('');
+}
+
+function drawWeekDashTable() {
+  const body = $('week-dash-body');
+  if(!body) return;
+  const days = ['Mon','Tue','Wed','Thu','Fri',STATE.includeSat?'Sat':null].filter(Boolean);
+  const wp = STATE.weekPlan;
+  const totPlan = Object.values(wp).reduce((s,arr)=>s+(arr.reduce((a,b)=>a+b,0)),0);
+  if(!totPlan){ body.innerHTML='<tr><td colspan="4" class="tc txt-muted txt-xs" style="padding:10px">Submit weekly plan to see breakdown</td></tr>'; return; }
+  body.innerHTML = days.map((d,i)=>{
+    const plan = Object.values(wp).reduce((s,arr)=>s+(arr[i]||0),0);
+    const actual = 0; // would come from actual entries matched to day
+    const delta = actual-plan;
+    return `<tr><td>${d}</td><td class="tc tmono">${plan}</td><td class="tc tmono">${actual}</td>
+      <td class="tc tmono ${delta>=0?'aof-gap-pos':'aof-gap-neg'}">${delta>=0?'+':''} ${delta}</td></tr>`;
+  }).join('');
+}
+
+function drawChart() {
+  const canvas = $('main-chart');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.offsetWidth||600;
+  const H = 180;
+  canvas.width = W; canvas.height = H;
+  const plans = MONTHS.map((_,mi)=>getMonthTarget(mi));
+  const actuals = MONTHS.map((_,mi)=>getMonthActuals(mi));
+  const max = Math.max(...plans,...actuals,1)*1.15;
+  const PAD={l:36,r:10,t:10,b:24};
+  const bw = Math.floor((W-PAD.l-PAD.r)/MONTHS.length);
+  ctx.clearRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='#e2e0d8'; ctx.lineWidth=1;
+  [0,.25,.5,.75,1].forEach(t=>{
+    const y=PAD.t+((H-PAD.t-PAD.b)*(1-t));
+    ctx.beginPath(); ctx.moveTo(PAD.l,y); ctx.lineTo(W-PAD.r,y); ctx.stroke();
+    ctx.fillStyle='#a09d92'; ctx.font='10px DM Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(Math.round(max*t),PAD.l-4,y+3);
+  });
+  // bars
+  MONTHS.forEach((m,mi)=>{
+    const x = PAD.l + mi*bw;
+    const planH = plans[mi]/max*(H-PAD.t-PAD.b);
+    const actH = actuals[mi]/max*(H-PAD.t-PAD.b);
+    // plan bar
+    ctx.fillStyle='#eff3ff';
+    ctx.fillRect(x+3,PAD.t+(H-PAD.t-PAD.b)-planH,bw-8,planH);
+    // actual bar
+    ctx.fillStyle=mi<=getCurrentMonthIdx()?'#2d5a3d':'#ccc9bc';
+    if(actuals[mi]>0) ctx.fillRect(x+3,PAD.t+(H-PAD.t-PAD.b)-actH,bw-8,actH);
+    // label
+    ctx.fillStyle='#a09d92'; ctx.font='9px DM Mono'; ctx.textAlign='center';
+    ctx.fillText(m, x+bw/2, H-PAD.b+12);
+    // current month indicator
+    if(mi===getCurrentMonthIdx()){ ctx.fillStyle='#2d5a3d'; ctx.fillRect(x+bw/2-1,H-PAD.b-1,2,4); }
+  });
+}
+
+// ── ACTUALS ──
+async function addActual() {
+  const date   = $('a-date').value || new Date().toISOString().split('T')[0];
+  const prog   = $('a-prog').value;
+  const course = $('a-course').value;
+  const count  = parseInt($('a-count').value)||0;
+  const notes  = $('a-notes').value.trim();
+  if(count<1){ toast('Enter a count greater than 0'); return; }
+
+  dbInsert('actuals', {
+    am_id: window._USER.id, entry_date: date,
+    program_id: prog, course, count, notes
+  });
+  const error = null;
+  if(error){ toast('Save failed: '+error.message,'warn'); return; }
+
+  $('a-count').value=''; $('a-notes').value='';
+  await loadActuals();
+  toast('Added '+count+' enrolments ('+prog+') — all views updated','ok');
+}
+
+async function removeActual(dbId) {
+  if(!confirm('Remove this entry? This cannot be undone.')) return;
+  dbDelete('actuals', {id: dbId}); const error = null;
+  if(error){ toast('Delete failed: '+error.message,'warn'); return; }
+  await loadActuals();
+  toast('Entry removed','warn');
+}
+
+function renderTodayEntries() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayE = STATE.actuals.filter(e=>e.date===today);
+  const sum = todayE.reduce((s,e)=>s+e.count,0);
+  set('today-count-label', todayE.length+' entries · '+sum+' total');
+  const el = $('today-entries-list');
+  if(!el) return;
+  if(!todayE.length){ el.innerHTML='<div class="txt-xs txt-muted txt-center" style="padding:14px">No entries for today yet</div>'; return; }
+  el.innerHTML = todayE.map(e=>`
+    <div class="row" style="padding:6px 0;border-bottom:1px solid var(--border2)">
+      <span class="badge bb">${e.prog}</span>
+      <span class="txt-xs" style="flex:1">${e.course}</span>
+      <span class="badge bg">${e.count}</span>
+      <span class="txt-xs txt-muted">${e.time}</span>
+      <button class="btn btn-r btn-sm" onclick="removeActual(${e.dbId})" title="Remove">✕</button>
+    </div>`).join('')+
+    `<div class="row mt8"><div class="spacer"></div><span class="txt-sm fw6">Today total: ${sum}</span></div>`;
+}
+
+function renderMonthLog() {
+  const mi = getCurrentMonthIdx();
+  const entries = STATE.actuals.filter(e=>monthIdxFromDate(e.date)===mi);
+  set('month-log-label', entries.length+' entries');
+  const body = $('month-log-body');
+  if(!body) return;
+  if(!entries.length){ body.innerHTML='<tr><td colspan="5" class="tc txt-muted txt-xs" style="padding:16px">No entries this month</td></tr>'; return; }
+  body.innerHTML = entries.map(e=>`<tr>
+    <td class="txt-xs">${e.date}</td>
+    <td><span class="badge bb">${e.prog}</span></td>
+    <td class="txt-xs">${e.course}</td>
+    <td class="tc tmono tbold">${e.count}</td>
+    <td><button class="btn btn-r btn-sm" onclick="removeActual(${e.dbId})" title="Remove">✕</button></td>
+  </tr>`).join('');
+}
+
+// date backdate check
+function checkBackdate() {
+  const v = $('a-date').value;
+  const today = new Date().toISOString().split('T')[0];
+  const warn = $('a-backdate-warn');
+  if(warn) warn.style.display = (v && v < today) ? 'flex' : 'none';
+}
+
+// ── PIPELINE ──
+async function addPipeline() {
+  const prog   = $('p-prog').value;
+  const course = $('p-course').value;
+  const mSel   = $('p-month');
+  const month  = mSel.value;
+  const quarter = mSel.options[mSel.selectedIndex].getAttribute('data-q')||'Q?';
+  const count  = parseInt($('p-count').value)||0;
+  const conf   = $('p-conf').value;
+  const notes  = $('p-notes').value.trim();
+  if(count<1){ toast('Enter expected count > 0'); return; }
+
+  dbInsert('pipeline', {
+    am_id: window._USER.id, program_id: prog, course,
+    expected_month: month, quarter, count,
+    confidence: conf, notes, status: 'active'
+  });
+  const error = null;
+  if(error){ toast('Save failed: '+error.message,'warn'); return; }
+
+  $('p-count').value=''; $('p-notes').value='';
+  await loadPipeline();
+  renderAll();
+  toast(count+' deal added to pipeline — '+month,'ok');
+}
+
+async function editPipelineDeal(dbId) {
+  const d = STATE.pipeline.find(x=>x.dbId===dbId);
+  if(!d) return;
+  $('p-prog').value = d.prog; updatePipeCourses();
+  setTimeout(()=>{ $('p-course').value = d.course; },0);
+  $('p-month').value = d.month;
+  $('p-count').value = d.count;
+  $('p-conf').value  = d.conf;
+  $('p-notes').value = d.notes;
+  // Delete old record so user re-adds with updated values
+  dbDelete('pipeline', {id: dbId});
+  await loadPipeline();
+  renderAll();
+  toast('Deal loaded for editing — update and re-add','warn');
+}
+
+async function convertDeal(dbId) {
+  const { error } = dbUpdate('pipeline', {id: STATE.pipeline.find(d=>d.id)?.id}, {status:'converted', updated_at: new Date().toISOString()});
+  if(error){ toast('Update failed: '+error.message,'warn'); return; }
+  await loadPipeline();
+  renderAll();
+  toast('Marked converted — go to Daily Actuals to record the numbers','ok');
+  showPage('actuals');
+}
+
+function renderPipelineTable() {
+  const body = $('pipeline-body');
+  if(!body) return;
+  const active = STATE.pipeline.filter(d=>d.status==='active');
+  set('pipe-table-count', active.length+' deal'+(active.length!==1?'s':''));
+  if(!STATE.pipeline.length){
+    body.innerHTML='<tr><td colspan="8" class="tc txt-muted txt-xs" style="padding:20px">No pipeline deals yet. Add your first deal above.</td></tr>'; return;
+  }
+  body.innerHTML = STATE.pipeline.map(d=>{
+    const confBadge = d.conf==='High'?'bg':d.conf==='Medium'?'ba':'br';
+    const qBadge = {Q1:'bb',Q2:'ba',Q3:'br',Q4:'bg'}[d.quarter]||'bgr';
+    if(d.status==='converted') return `<tr style="opacity:.4">
+      <td><span class="badge bb">${d.prog}</span></td><td class="txt-xs">${d.course}</td>
+      <td><span class="pmb">${d.month}</span></td>
+      <td class="tc tmono">${d.count}</td><td class="tc"><span class="badge ${confBadge}">${d.conf}</span></td>
+      <td class="txt-xs txt-muted">${d.notes||'—'}</td><td><span class="badge bg">Converted</span></td></tr>`;
+    return `<tr>
+      <td><span class="badge bb">${d.prog}</span></td><td class="txt-xs">${d.course}</td>
+      <td><span class="pmb">${d.month}</span></td>
+      <td class="tc tmono tbold">${d.count}</td><td class="tc"><span class="badge ${confBadge}">${d.conf}</span></td>
+      <td class="txt-xs txt-muted">${d.notes||'—'}</td>
+      <td><div class="row" style="gap:4px">
+        <button class="btn btn-o btn-sm" onclick="editPipelineDeal(${d.dbId})" title="Edit">✎</button>
+        <button class="btn btn-p btn-sm" onclick="convertDeal(${d.dbId})" title="Mark converted">✓</button>
+      </div></td></tr>`;
+  }).join('');
+}
+
+function refreshPipelineStats() {
+  const curMonthLabel = pipeMonthLabel(getCurrentMonthIdx());
+  set('pipe-month-val', getPipelineSum(d=>d.month===curMonthLabel));
+  set('pipe-high-val', getPipelineSum(d=>d.conf==='High'));
+  const active = STATE.pipeline.filter(d=>d.status==='active').length;
+  set('pipe-total-val', getPipelineSum());
+  set('pipe-deals-sub', active+' active deal'+(active!==1?'s':''));
+  renderPipelineTable();
+}
+
+// ── WEEKLY PLAN ──
+function buildWeekGrid() {
+  const days = STATE.includeSat ? ['Mon','Tue','Wed','Thu','Fri','Sat'] : ['Mon','Tue','Wed','Thu','Fri'];
+  let html = `<table class="wg"><thead><tr><th style="text-align:left;min-width:120px">Program</th>`;
+  days.forEach(d=>{ html+=`<th>${d}</th>`; });
+  html+='<th>Total</th></tr></thead><tbody>';
+  PROGS.forEach((p,pi)=>{
+    html+=`<tr><td>${p.label}</td>`;
+    days.forEach((_,di)=>{
+      html+=`<td><input class="wg-inp" type="number" min="0" id="wp-${pi}-${di}" value="${STATE.weekPlan[p.id]?.[di]||''}" placeholder="0" oninput="recalcWeek()"></td>`;
+    });
+    html+=`<td id="wpt-${pi}" class="tmono tbold tc">0</td></tr>`;
+  });
+  html+='</tbody><tfoot><tr><td>Daily Total</td>';
+  days.forEach((_,di)=>{ html+=`<td id="wpd-${di}" class="tc">0</td>`; });
+  html+='<td id="wpd-grand" class="tc">0</td></tr></tfoot></table>';
+  $('weekgrid').innerHTML = html;
+  recalcWeek();
+}
+
+function recalcWeek() {
+  const days = STATE.includeSat ? 6 : 5;
+  const dayTotals = Array(days).fill(0);
+  PROGS.forEach((p,pi)=>{
+    let rowT=0;
+    for(let di=0;di<days;di++){
+      const v=parseInt($(`wp-${pi}-${di}`)?.value)||0;
+      if(!STATE.weekPlan[p.id]) STATE.weekPlan[p.id]=[];
+      STATE.weekPlan[p.id][di]=v;
+      rowT+=v; dayTotals[di]+=v;
+    }
+    set('wpt-'+pi, rowT);
+  });
+  dayTotals.forEach((v,di)=>set('wpd-'+di,v));
+  set('wpd-grand', dayTotals.reduce((a,b)=>a+b,0));
+  // Over-plan warning
+  const grand = dayTotals.reduce((a,b)=>a+b,0);
+  const mRem = getMonthTarget(getCurrentMonthIdx()) - getMonthActuals(getCurrentMonthIdx());
+  const warn = $('weekly-overplan-warn');
+  const msg = $('weekly-overplan-msg');
+  if(warn){ warn.style.display=(grand>mRem&&mRem>=0)?'flex':'none'; }
+  if(msg) msg.textContent='Weekly plan ('+grand+') exceeds remaining monthly gap ('+mRem+'). Please review.';
+  drawChart();
+}
+
+function toggleSat() {
+  STATE.includeSat = $('w-sat').checked;
+  buildWeekGrid();
+}
+
+async function submitWeeklyPlan() {
+  const weekStart = getMondayOfCurrentWeek();
+  const rows = PROGS.map(p => ({
+    am_id: window._USER.id, week_start: weekStart, program_id: p.id,
+    mon: STATE.weekPlan[p.id]?.[0]||0, tue: STATE.weekPlan[p.id]?.[1]||0,
+    wed: STATE.weekPlan[p.id]?.[2]||0, thu: STATE.weekPlan[p.id]?.[3]||0,
+    fri: STATE.weekPlan[p.id]?.[4]||0, sat: STATE.weekPlan[p.id]?.[5]||0,
+    submitted: true, submitted_at: new Date().toISOString()
+  }));
+  const { error } = dbUpsert('weekly_plans', PROGS.map(p => ({
+      am_id: window._USER.id, program_id: p.id,
+      week_start: getMondayOfCurrentWeek(),
+      mon: STATE.weekPlan[p.id]?.[0]||0, tue: STATE.weekPlan[p.id]?.[1]||0,
+      wed: STATE.weekPlan[p.id]?.[2]||0, thu: STATE.weekPlan[p.id]?.[3]||0,
+      fri: STATE.weekPlan[p.id]?.[4]||0, sat: STATE.weekPlan[p.id]?.[5]||0,
+      submitted: true
+    })), ['am_id','program_id','week_start']);
+  if(error){ toast('Submit failed: '+error.message,'warn'); return; }
+  const badge = $('w-status');
+  if(badge){ badge.textContent='Submitted'; badge.className='badge bg'; }
+  document.querySelectorAll('[id^="wp-"]').forEach(i=>i.disabled=true);
+  STATE.weekSubmitted = true;
+  toast('Weekly plan submitted','ok');
+  renderAll();
+}
+
+// ── AOF ──
+function renderAOF() {
+  renderAOFTab('aof-overall-body', null, true);
+  PROGS.forEach(p=>{ renderAOFTab('aof-'+p.id.toLowerCase()+'-body', p.id); });
+  // footer totals
+  const totPlan = MONTHS.reduce((_,__,mi)=>_+getMonthTarget(mi),0);
+  const totAct = getYTDActuals();
+  const totOut = getPipelineWeighted();
+  const totGap = totPlan-totAct-totOut;
+  set('aof-tot-plan', totPlan); set('aof-tot-actual', totAct);
+  set('aof-tot-outlook', totOut); set('aof-tot-gap', totGap>0?'-'+totGap:'+'+Math.abs(totGap));
+}
+
+function renderAOFTab(bodyId, progFilter, showStatus) {
+  const body = $(bodyId);
+  if(!body) return;
+  body.innerHTML = MONTHS.map((m,mi)=>{
+    const plan = progFilter ? getProgMonthTarget(progFilter, mi) : getMonthTarget(mi);
+    const actual = progFilter ? getProgMonthActual(progFilter, mi) : getMonthActuals(mi);
+    const outlook = getPipelineWeighted(d=>{
+      const mMatch = d.month.startsWith(m);
+      return progFilter ? (d.prog===progFilter && mMatch) : mMatch;
+    });
+    const isCur = mi===getCurrentMonthIdx();
+    const isPast = mi<getCurrentMonthIdx();
+    const gap = plan-actual-outlook;
+    const gapCls = gap<=0?'aof-gap-pos':'aof-gap-neg';
+    const gapStr = gap<=0?('+'+Math.abs(gap)):('-'+Math.abs(gap));
+    const status = isPast
+      ? (actual>=plan?'<span class="badge bg">✓ Met</span>':'<span class="badge br">⚠ Short</span>')
+      : isCur ? '<span class="badge ba">In progress</span>'
+      : '<span class="badge bgr">Upcoming</span>';
+    return `<tr style="${isCur?'background:var(--accent-l)':''}">
+      <td style="font-weight:${isCur?600:400}">${getMonthLabel(mi)}</td>
+      <td class="tc tmono aof-plan">${plan||'—'}</td>
+      <td class="tc tmono aof-actual">${(isPast||isCur)?actual:'—'}</td>
+      <td class="tc tmono aof-outlook">${outlook>0?outlook:'—'}</td>
+      <td class="tc tmono ${gapCls}">${plan>0?gapStr:'—'}</td>
+      ${showStatus?`<td class="tc">${status}</td>`:''}
+    </tr>`;
+  }).join('');
+}
+
+function switchAofTab(tab, btn) {
+  const tabs = ['overall','aip','ihot','ctc','fdp','imp','csp','tvs'];
+  tabs.forEach(t=>{ const el=$('aof-tab-'+t); if(el) el.style.display=t===tab?'block':'none'; });
+  document.querySelectorAll('#page-aof .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAOF();
+}
+
+// ── ANNUAL PLAN ──
+function renderAnnualPlan() {
+  const wrap = $('annual-table-wrap');
+  if(!wrap) return;
+  const locked = STATE.annualLocked;
+  let html = `<div class="tbl-wrap"><table class="ap-tbl${locked?' ap-locked':''}">
+    <thead><tr><th style="min-width:120px">Program</th>`;
+  MONTHS.forEach(m=>{ html+=`<th class="tc">${m}</th>`; });
+  html+='<th class="tc">Total</th></tr></thead><tbody>';
+  PROGS.forEach((p,pi)=>{
+    const rowTotal = p.plan.reduce((a,b)=>a+b,0);
+    html+=`<tr><td class="fw6 txt-sm">${p.label}</td>`;
+    MONTHS.forEach((_,mi)=>{
+      html+=`<td><input class="ap-inp" type="number" min="0" id="ap-${pi}-${mi}" value="${p.plan[mi]||0}" ${locked?'disabled':''} oninput="updatePlan(${pi},${mi},this.value)"></td>`;
+    });
+    html+=`<td class="tc tmono tbold" id="apt-${pi}">${rowTotal}</td></tr>`;
+  });
+  html+='</tbody><tfoot><tr><td style="font-weight:600;font-size:11px;color:var(--text3)">Monthly Total</td>';
+  MONTHS.forEach((_,mi)=>{
+    const ct = PROGS.reduce((s,p)=>s+(p.plan[mi]||0),0);
+    html+=`<td id="apc-${mi}">${ct}</td>`;
+  });
+  html+='<td id="apt-grand-r">'+getAnnualTarget()+'</td></tr></tfoot></table></div>';
+  wrap.innerHTML = html;
+}
+
+function updatePlan(pi, mi, val) {
+  PROGS[pi].plan[mi] = parseInt(val)||0;
+  const rowTotal = PROGS[pi].plan.reduce((a,b)=>a+b,0);
+  set('apt-'+pi, rowTotal);
+  const colTotal = PROGS.reduce((s,_,i)=>s+(PROGS[i].plan[mi]||0),0);
+  set('apc-'+mi, colTotal);
+  const grand = PROGS.reduce((s,p)=>s+p.plan.reduce((a,b)=>a+b,0),0);
+  set('apt-grand', grand); set('apt-grand-r', grand);
+  renderAll();
+  saveAnnualPlanDraft();
+}
+
+async function saveAnnualPlanDraft() {
+  if(STATE.annualLocked || !window._USER) return;
+  const fy = getCurrentFY();
+  const rows = PROGS.map(p => ({
+    am_id: window._USER.id, program_id: p.id, fy,
+    month_0:p.plan[0], month_1:p.plan[1], month_2:p.plan[2],
+    month_3:p.plan[3], month_4:p.plan[4], month_5:p.plan[5],
+    month_6:p.plan[6], month_7:p.plan[7], month_8:p.plan[8],
+    month_9:p.plan[9], month_10:p.plan[10], month_11:p.plan[11],
+    locked: false
+  }));
+  dbUpsert('annual_plan', rows, ['am_id','program_id','fy']);
+}
+
+function updateAnnualTotals() {
+  const grand = PROGS.reduce((s,p)=>s+p.plan.reduce((a,b)=>a+b,0),0);
+  set('apt-grand', grand);
+}
+
+async function lockAnnualPlan() {
+  if(!confirm('Lock and submit the annual plan? You will not be able to edit it without MM approval.')) return;
+  const fy = getCurrentFY();
+  const rows = PROGS.map(p => ({
+    am_id: window._USER.id, program_id: p.id, fy,
+    month_0:p.plan[0], month_1:p.plan[1], month_2:p.plan[2],
+    month_3:p.plan[3], month_4:p.plan[4], month_5:p.plan[5],
+    month_6:p.plan[6], month_7:p.plan[7], month_8:p.plan[8],
+    month_9:p.plan[9], month_10:p.plan[10], month_11:p.plan[11],
+    locked: true, locked_at: new Date().toISOString()
+  }));
+  const { error } = dbUpsert('annual_plan', rows, ['am_id','program_id','fy']);
+  if(error){ toast('Save failed: '+error.message,'warn'); return; }
+  STATE.annualLocked = true;
+  document.querySelectorAll('.ap-inp').forEach(i=>i.disabled=true);
+  const badge = $('annual-lock-badge');
+  if(badge){ badge.textContent='Locked'; badge.className='badge bg'; }
+  const btn = $('annual-lock-btn');
+  if(btn) btn.style.display='none';
+  const banner = $('annual-lock-banner');
+  if(banner) banner.style.display='flex';
+  toast('Annual plan locked and submitted','ok');
+}
+
+// ── DROPDOWNS ──
+function populateProgDropdowns() {
+  ['a-prog','p-prog'].forEach(id=>{
+    const sel = $(id);
+    if(!sel) return;
+    sel.innerHTML = PROGS.map(p=>`<option value="${p.id}">${p.id} — ${p.label}</option>`).join('');
+  });
+  updateActualCourses();
+  updatePipeCourses();
+}
+
+function updateActualCourses() {
+  const prog = $('a-prog')?.value;
+  const p = PROGS.find(x=>x.id===prog);
+  const sel = $('a-course');
+  if(sel) sel.innerHTML = (p?.courses||[]).map(c=>`<option>${c}</option>`).join('');
+}
+
+function updatePipeCourses() {
+  const prog = $('p-prog')?.value;
+  const p = PROGS.find(x=>x.id===prog);
+  const sel = $('p-course');
+  if(sel) sel.innerHTML = (p?.courses||[]).map(c=>`<option>${c}</option>`).join('');
+}
+
+// ── NAV ──
+const PAGE_TITLES = {dashboard:'Dashboard',actuals:'Daily Actuals',weekly:'Weekly Plan',pipeline:'Pipeline',aof:'AOF Report',annual:'Annual Plan'};
+
+function showPage(key) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = $('page-'+key);
+  if(pg) pg.classList.add('active');
+  set('topbar-title', PAGE_TITLES[key]||key);
+  document.querySelectorAll('.ni').forEach(b=>{
+    b.classList.toggle('active', (b.getAttribute('onclick')||'').includes("'"+key+"'"));
+  });
+  if(key==='aof') renderAOF();
+  if(key==='annual') renderAnnualPlan();
+  if(key==='pipeline'){ refreshPipelineStats(); }
+  if(key==='actuals'){ updateActualCourses(); renderTodayEntries(); renderMonthLog(); checkBackdate(); }
+  if(key==='weekly') buildWeekGrid();
+  if(key==='dashboard') renderDashboard();
+}
+
+function scrollToForm(id) {
+  const el = $(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── AUTH ──
+async function doLogin() {
+  const email = $('l-email').value.trim();
+  const pass  = $('l-pass').value;
+  if(!email || !pass) { toast('Enter email and password','warn'); return; }
+  const _profiles = dbTable('profiles');
+  const _matched = _profiles.find(p => (p.email && p.email.toLowerCase()===email.toLowerCase()) || p.id.toLowerCase()===email.toLowerCase());
+  const data = _matched && _matched.password === pass ? {user: _matched} : null;
+  const error = data ? null : {message: 'Invalid credentials'};
+  if (error) { toast('Wrong credentials. Try: am1@salestrack.in / am1pass','warn'); return; }
+  const profile = data?.user || null;
+  if (!profile) { toast('Profile not found — contact admin','warn'); return; }
+  window._USER = profile; setSession(profile);
+  if (profile.role === 'AM') {
+    $('page-login').style.display = 'none';
+    $('app-shell').style.display  = 'flex';
+    $('sb-uname').textContent = profile.name;
+    $('sb-role').textContent  = 'Account Manager';
+    $('ua-init').textContent  = profile.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+    // Update greeting
+    const greet = document.querySelector('#page-dashboard .pht');
+    if (greet) greet.textContent = 'Good morning, '+profile.name.split(' ')[0]+' 👋';
+    initApp();
+  } else if (profile.role === 'MM') {
+    window.location.href = 'mm-portal.html';
+  } else {
+    window.location.href = 'management-portal.html';
+  }
+}
+
+async function doLogout() {
+  clearSession(); window.location.reload();
+  $('app-shell').style.display  = 'none';
+  $('page-login').style.display = 'flex';
+}
+
+function toggleSidebar() {
+  const sb = $('sidebar');
+  const open = sb.style.transform==='translateX(0px)' || sb.style.transform==='';
+  sb.style.transform = open ? 'translateX(-220px)' : 'translateX(0px)';
+}
+
+function checkMenuToggle() {
+  const btn = $('menu-toggle');
+  if(btn) btn.style.display = window.innerWidth < 700 ? 'block' : 'none';
+}
+window.addEventListener('resize', checkMenuToggle);
+
+// ── TOAST ──
+function toast(msg, type) {
+  const wrap=$('twrap'), t=document.createElement('div');
+  t.className='toast'+(type==='ok'?' ok':type==='warn'?' warn':'');
+  const icon = type==='ok'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  t.innerHTML = icon+msg;
+  wrap.appendChild(t);
+  setTimeout(()=>t.style.opacity='0', 2700);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+// ── DATA LOADERS ──
+async function loadActuals() {
+  const { data } = dbSelect('actuals', {am_id: window._USER.id});
+  STATE.actuals = (data||[]).map(r => ({
+    date: r.entry_date, prog: r.program_id, course: r.course,
+    count: r.count, notes: r.notes, dbId: r.id,
+    time: new Date(r.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})
+  }));
+  renderAll(); renderTodayEntries(); renderMonthLog();
+}
+
+async function loadAnnualPlan() {
+  const { data } = dbSelect('annual_plan', {am_id: window._USER.id, fy: getCurrentFY()});
+  if(data && data.length > 0) {
+    data.forEach(row => {
+      const p = PROGS.find(x=>x.id===row.program_id);
+      if(!p) return;
+      p.plan = [0,1,2,3,4,5,6,7,8,9,10,11].map(i=>row['month_'+i]||0);
+    });
+    STATE.annualLocked = data[0]?.locked || false;
+    if(STATE.annualLocked) {
+      const badge = $('annual-lock-badge');
+      if(badge){ badge.textContent='Locked'; badge.className='badge bg'; }
+      const btn = $('annual-lock-btn');
+      if(btn) btn.style.display='none';
+      const banner = $('annual-lock-banner');
+      if(banner) banner.style.display='flex';
+    }
+  }
+}
+
+async function loadWeeklyPlan() {
+  const weekStart = getMondayOfCurrentWeek();
+  const { data } = dbSelect('weekly_plans', {am_id: window._USER.id, week_start: weekStart});
+  STATE.weekPlan = {};
+  (data||[]).forEach(row => {
+    STATE.weekPlan[row.program_id] = [row.mon,row.tue,row.wed,row.thu,row.fri,row.sat];
+  });
+  if(data?.some(r=>r.submitted)) {
+    const badge = $('w-status');
+    if(badge){ badge.textContent='Submitted'; badge.className='badge bg'; }
+    STATE.weekSubmitted = true;
+  }
+}
+
+async function loadPipeline() {
+  const { data } = { data: dbTable('pipeline').filter(d => d.am_id === window._USER.id && d.status !== 'lost') };
+  STATE.pipeline = (data||[]).map(r => ({
+    prog: r.program_id, course: r.course, month: r.expected_month,
+    quarter: r.quarter, count: r.count, conf: r.confidence,
+    notes: r.notes, status: r.status, dbId: r.id
+  }));
+}
+
+// ── INIT ──
+async function initApp() {
+  runLifecycle();
+  // Update all dynamic date labels
+  const fy = getCurrentFY(); const mi = getCurrentMonthIdx();
+  const el = id => document.getElementById(id);
+  if(el('am-fy-sub'))      el('am-fy-sub').textContent = fy;
+  if(el('sb-fy-label'))    el('sb-fy-label').textContent = 'FY '+fy;
+  if(el('kpi-fy-label'))   el('kpi-fy-label').textContent = fy;
+  if(el('top-month-label')) el('top-month-label').textContent = MONTHS[mi]+' '+new Date().getFullYear();
+  if(el('weekly-week-label')) el('weekly-week-label').textContent = 'Week of '+getWeekLabel();
+  if(el('annual-fy-label')) el('annual-fy-label').textContent = fy+' targets by program and month';
+  if(el('annual-range-label')) el('annual-range-label').textContent = "Apr '"+monthYY(0)+" – Mar '"+monthYY(11);
+  if(el('dash-month-label')) el('dash-month-label').textContent = getMonthLabel(mi);
+  // Populate pipeline month dropdown dynamically
+  const pmSel = el('p-month');
+  if(pmSel) pmSel.innerHTML = buildPipelineMonthOptions();
+
+  await loadAnnualPlan();
+  await loadActuals();
+  await loadWeeklyPlan();
+  await loadPipeline();
+
+  populateProgDropdowns();
+  renderAll();
+  buildWeekGrid();
+
+  const today = new Date().toISOString().split('T')[0];
+  const dateInp = $('a-date');
+  if(dateInp){ dateInp.value=today; dateInp.addEventListener('change',checkBackdate); }
+  const lbl = $('a-today-label');
+  if(lbl) lbl.textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  checkMenuToggle();
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  seedProfiles();
+  const session = getSession();
+  if (session && session.role === 'MM')         { window.location.href = 'mm-portal.html'; return; }
+  if (session && session.role === 'Management') { window.location.href = 'management-portal.html'; return; }
+  if (session && session.role === 'AM') {
+    window._USER = session;
+    $('page-login').style.display = 'none';
+    $('app-shell').style.display  = 'flex';
+    $('sb-uname').textContent = session.name || 'AM';
+    $('sb-role').textContent  = 'Account Manager';
+    const init = session.name ? session.name.split(' ').map(w=>w[0]).join('').slice(0,2) : 'AM';
+    const ua = $('ua-init'); if(ua) ua.textContent = init;
+    const greet = document.querySelector('#page-dashboard .pht');
+    if(greet) greet.textContent = 'Good morning, '+session.name.split(' ')[0]+' 👋';
+    initApp();
+    return;
+  }
+  // No session — show login
+  if($('dash-date')) $('dash-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+});
+</script>
+</body>
+</html>

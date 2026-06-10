@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesTrack — Management View</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+
+<style>
+:root{
+  --bg:#f0efe9;--sur:#fff;--s2:#eae9e3;--bdr:#dedad2;--bdr2:#c8c4b8;
+  --tx:#16160e;--t2:#6a6760;--t3:#9e9b8f;
+  --g:#1e4d2f;--gl:#e5ede8;
+  --am:#a85200;--aml:#fdf0df;
+  --rd:#a82828;--rdl:#fce8e8;
+  --bl:#1740c0;--bll:#ecf0fc;
+  --rl:14px;
+  --sh:0 1px 3px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;min-height:100vh}
+input,select,button{font-family:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:224px;background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+.main{margin-left:224px;flex:1;min-height:100vh}
+.sb-top{padding:15px 18px 12px;border-bottom:1px solid var(--bdr)}
+.sb-brand{display:flex;align-items:center;gap:9px}
+.sb-icon{width:30px;height:30px;background:var(--g);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px;flex-shrink:0}
+.sb-name{font-weight:700;font-size:13px}.sb-fy{font-size:10px;color:var(--t3);font-family:'DM Mono',monospace}
+.sb-role{margin-top:9px;display:inline-flex;align-items:center;gap:5px;background:var(--aml);border:1px solid #f0d090;color:var(--am);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600}
+.sb-nav{flex:1;padding:8px}
+.nl{font-size:9.5px;font-weight:700;color:var(--t3);letter-spacing:.9px;text-transform:uppercase;padding:10px 10px 3px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--t2);font-size:13px;transition:all .12s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:var(--bg);color:var(--tx)}
+.ni.active{background:var(--gl);color:var(--g);font-weight:600}
+.ni svg{width:15px;height:15px;flex-shrink:0;stroke-width:1.8}
+.sb-foot{padding:8px;border-top:1px solid var(--bdr)}
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);padding:0 22px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-l{display:flex;align-items:center;gap:10px}
+.tb-title{font-size:14px;font-weight:700;letter-spacing:-.3px}
+.tb-r{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;font-family:'DM Mono',monospace}
+.pill-g{background:var(--gl);color:var(--g)}.pill-a{background:var(--aml);color:var(--am)}.pill-r{background:var(--rdl);color:var(--rd)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.page{display:none;padding:20px 22px;max-width:1180px}
+.page.active{display:block}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.pht{font-size:18px;font-weight:700;letter-spacing:-.4px}
+.phs{font-size:12px;color:var(--t3);margin-top:2px}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--sh)}
+.ct{font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ct-s{font-size:11px;color:var(--t3);font-weight:400}
+.sg{display:grid;gap:10px;margin-bottom:14px}
+.sg5{grid-template-columns:repeat(5,1fr)}.sg4{grid-template-columns:repeat(4,1fr)}.sg3{grid-template-columns:repeat(3,1fr)}
+.sc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:14px 16px;box-shadow:var(--sh)}
+.sl{font-size:11px;color:var(--t3);font-weight:500;margin-bottom:4px}
+.sv{font-size:25px;font-weight:700;letter-spacing:-1px;line-height:1;font-family:'DM Mono',monospace}
+.ss{font-size:11px;color:var(--t3);margin-top:4px}
+.cg .sv{color:var(--g)}.ca .sv{color:var(--am)}.cr .sv{color:var(--rd)}.cb .sv{color:var(--bl)}
+.pbar{height:7px;background:var(--s2);border-radius:99px;overflow:hidden}
+.pf{height:100%;border-radius:99px;background:var(--g);transition:width .5s}
+.pf.am{background:var(--am)}.pf.rd{background:var(--rd)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
+.bg{background:var(--gl);color:var(--g)}.ba{background:var(--aml);color:var(--am)}
+.br{background:var(--rdl);color:var(--rd)}.bb{background:var(--bll);color:var(--bl)}
+.bgr{background:var(--s2);color:var(--t2)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;text-align:left;border-bottom:2px solid var(--bdr);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+.tc{text-align:center}.tmono{font-family:'DM Mono',monospace;font-size:12px}.fw6{font-weight:600}.fw7{font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+.qstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.qcard{border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;background:var(--sur)}
+.qcard.cur{border-color:var(--g);background:var(--gl)}.qcard.past{opacity:.75}
+.qc-lbl{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.qcard.cur .qc-lbl{color:var(--g)}
+.qc-val{font-size:19px;font-weight:700;letter-spacing:-1px;font-family:'DM Mono',monospace}
+.qc-sub{font-size:10px;color:var(--t3);margin-top:3px}
+.am-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.amc{background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rl);padding:15px 17px;box-shadow:var(--sh)}
+.amc.top{border-color:var(--g);box-shadow:0 0 0 2px var(--gl)}.amc.risk{border-color:var(--rd)}
+.am-hdr{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.am-kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:9px}
+.akv{font-size:17px;font-weight:700;letter-spacing:-.5px;font-family:'DM Mono',monospace}
+.akl{font-size:10px;color:var(--t3);margin-top:1px}
+.tab-bar{display:flex;gap:2px;padding:4px;background:var(--s2);border-radius:10px;width:fit-content;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{padding:6px 13px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--t2);transition:all .12s}
+.tab-btn.active{background:var(--sur);color:var(--tx);box-shadow:var(--sh);font-weight:600}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.6)}
+.lb-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.lb-row:last-child{border-bottom:none}
+.lb-bar{width:150px}.lb-val{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;width:40px;text-align:right}
+.rk{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex-shrink:0}
+.r1{background:#ffd700;color:#7a5800}.r2{background:#c0c8d0;color:#3a4048}.r3{background:#d4a070;color:#5c2800}.rn{background:var(--s2);color:var(--t3)}
+.ws-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wsc{border:1px solid var(--bdr);border-radius:10px;padding:14px;background:var(--sur);text-align:center}
+.wsc.sub{border-color:var(--g);background:var(--gl)}.wsc.pend{border-color:var(--am);background:var(--aml)}
+.c-plan{color:var(--bl);font-weight:600}.c-act{color:var(--g);font-weight:600}
+.c-out{color:var(--am);font-weight:600}.c-pos{color:var(--g);font-weight:600}.c-neg{color:var(--rd);font-weight:600}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sep{height:1px;background:var(--bdr);margin:12px 0}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb14{margin-bottom:14px}.mb16{margin-bottom:16px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+.xs{font-size:11px}.sm{font-size:12px}.muted{color:var(--t3)}.spacer{flex:1}
+.info-box{background:var(--aml);border:1px solid #f0d090;border-radius:9px;padding:10px 14px;font-size:12px;color:var(--am);margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-top">
+    <div class="sb-brand">
+      <div class="sb-icon">ST</div>
+      <div><div class="sb-name">SalesTrack</div><div class="sb-fy" id="mgt-fy-label">FY …</div></div>
+    </div>
+    <div class="sb-role">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Management View
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="nl">Overview</div>
+    <button class="ni active" onclick="nav('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Executive Overview
+    </button>
+    <div class="nl">Performance</div>
+    <button class="ni" onclick="nav('am-perf')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      AM Performance
+    </button>
+    <button class="ni" onclick="nav('prog-analysis')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Program Analysis
+    </button>
+    <button class="ni" onclick="nav('monthly')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Monthly Tracker
+    </button>
+    <div class="nl">Pipeline & Forecast</div>
+    <button class="ni" onclick="nav('pipeline')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Pipeline & Outlook
+    </button>
+    <button class="ni" onclick="nav('aof')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+      AOF Report
+    </button>
+    <div class="nl">Submissions</div>
+    <button class="ni" onclick="nav('submissions')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Weekly Submissions
+    </button>
+  </div>
+  <div class="sb-foot">
+    <button class="ni" onclick="doSignOut()" style="color:#b35c00">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-title" id="topbar-title">Executive Overview</div>
+      <span class="pill pill-g"><span class="live-dot"></span>Live</span>
+    </div>
+    <div class="tb-r" style="gap:6px;display:flex;align-items:center">
+      <button class="btn btn-o btn-sm" onclick="exportToExcel('plan')" style="gap:5px;display:inline-flex;align-items:center">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Annual Plan
+      </button>
+      <button class="btn btn-o btn-sm" onclick="exportToExcel('aof')" style="gap:5px;display:inline-flex;align-items:center">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export AOF
+      </button>
+      <span class="xs muted" id="top-date"></span>
+      <span class="pill pill-a" id="cur-q-pill"></span>
+    </div>
+  </div>
+
+  <!-- ══ EXECUTIVE OVERVIEW ══ -->
+  <div class="page active" id="pg-overview">
+    <div class="ph">
+      <div><div class="pht">Executive Overview</div><div class="phs" id="mgt-overview-sub">All 6 AMs consolidated</div></div>
+      <span class="pill" id="days-pill" style="background:var(--gl);color:var(--g)"></span>
+    </div>
+    <div class="sg sg5 mb14">
+      <div class="sc cb"><div class="sl">Total Annual Target</div><div class="sv" id="ov-ann">—</div><div class="ss">Sum of 6 AM plans</div></div>
+      <div class="sc cg"><div class="sl">YTD Actual</div><div class="sv" id="ov-ytd">—</div><div class="ss" id="ov-ytd-s">—</div></div>
+      <div class="sc ca"><div class="sl">This Month Actual</div><div class="sv" id="ov-ma">—</div><div class="ss" id="ov-ma-s">—</div></div>
+      <div class="sc"><div class="sl">Total Pipeline</div><div class="sv" id="ov-pipe">—</div><div class="ss" id="ov-pipe-s">—</div></div>
+      <div class="sc cr"><div class="sl">Uncovered GAP</div><div class="sv" id="ov-gap">—</div><div class="ss">Target − YTD − Pipeline</div></div>
+    </div>
+    <div class="g12 mb14">
+      <div class="card">
+        <div class="ct">Month Progress <span class="ct-s" id="ov-mlbl"></span></div>
+        <div class="sm mb8 fw6"><span id="ov-mpa">—</span> <span class="muted" style="font-weight:400">of</span> <span id="ov-mpp">—</span> <span class="muted" style="font-weight:400">planned</span></div>
+        <div class="pbar mb8"><div id="ov-mbar" class="pf rd" style="width:0%"></div></div>
+        <div class="row xs muted"><span id="ov-mpct">—</span><div class="spacer"></div><span id="ov-mrem">—</span></div>
+        <div class="sep"></div>
+        <div class="ct">Quarter Progress <span class="ct-s" id="ov-qlbl"></span></div>
+        <div class="sm mb8 fw6"><span id="ov-qa">—</span> <span class="muted" style="font-weight:400">of</span> <span id="ov-qp">—</span></div>
+        <div class="pbar mb8"><div id="ov-qbar" class="pf am" style="width:0%"></div></div>
+        <div class="row xs muted"><span id="ov-qpct">—</span><div class="spacer"></div><span id="ov-qrem">—</span></div>
+      </div>
+      <div class="card">
+        <div class="ct">AM Leaderboard — YTD <span class="ct-s">% of own annual target</span></div>
+        <div id="leaderboard"></div>
+      </div>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Quarterly Outlook — Actual + Pipeline (quarter-filtered)</div>
+      <div class="qstrip" id="ov-qstrip"></div>
+      <div class="sep"></div>
+      <div class="ct">Monthly Plan vs Actual — All 6 AMs
+        <div class="row xs muted">
+          <span style="width:10px;height:10px;background:#eff3ff;border-radius:2px;display:inline-block"></span>Plan
+          <span style="width:10px;height:10px;background:var(--g);border-radius:2px;display:inline-block;margin-left:8px"></span>Actual
+        </div>
+      </div>
+      <div style="position:relative;height:175px"><canvas id="ov-chart" style="width:100%;height:175px"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Program-wise — All AMs Combined</div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Program</th><th class="tc">Annual Plan</th><th class="tc c-act">YTD Actual</th>
+          <th class="tc c-plan">Month Plan</th><th class="tc c-act">Month Act.</th>
+          <th class="tc c-out">Pipeline</th><th class="tc">Achv %</th><th class="tc">Status</th>
+        </tr></thead>
+        <tbody id="prog-summary"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ AM PERFORMANCE ══ -->
+  <div class="page" id="pg-am-perf">
+    <div class="ph">
+      <div><div class="pht">AM Performance</div><div class="phs">Each AM measured against their own plan</div></div>
+    </div>
+    <div class="info-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Each AM has their own individual annual plan. Progress % is calculated against that AM's own target, not a shared pool. The annual plan is set in each AM's portal and locked by them.
+    </div>
+    <div class="tab-bar" id="am-tabs">
+      <button class="tab-btn active" onclick="amTab('all',this)">All AMs</button>
+      <button class="tab-btn" onclick="amTab('AM1',this)">Rajiv</button>
+      <button class="tab-btn" onclick="amTab('AM2',this)">Priya</button>
+      <button class="tab-btn" onclick="amTab('AM3',this)">Anil</button>
+      <button class="tab-btn" onclick="amTab('AM4',this)">Meena</button>
+      <button class="tab-btn" onclick="amTab('AM5',this)">Kiran</button>
+      <button class="tab-btn" onclick="amTab('AM6',this)">Suresh</button>
+    </div>
+    <div class="am-grid" id="am-cards"></div>
+    <div class="card">
+      <div class="ct">Comparison Table <span class="ct-s">Each AM vs their own annual target</span></div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>AM</th><th class="tc">Region</th>
+          <th class="tc">Annual Plan</th><th class="tc c-act">YTD</th><th class="tc">YTD%</th>
+          <th class="tc c-plan">Month Plan</th><th class="tc c-act">Month Act.</th><th class="tc">Month%</th>
+          <th class="tc c-out">Pipeline</th><th class="tc">GAP</th><th class="tc">Trend</th>
+        </tr></thead>
+        <tbody id="am-compare"></tbody>
+        <tfoot><tr style="background:var(--s2)">
+          <td class="fw6 sm" colspan="2">TOTAL</td>
+          <td class="tc tmono fw6" id="ft-ann">—</td><td class="tc tmono fw6 c-act" id="ft-ytd">—</td>
+          <td class="tc tmono fw6" id="ft-ytdp">—</td>
+          <td class="tc tmono fw6 c-plan" id="ft-mp">—</td><td class="tc tmono fw6 c-act" id="ft-ma">—</td>
+          <td class="tc tmono fw6" id="ft-map">—</td>
+          <td class="tc tmono fw6 c-out" id="ft-pipe">—</td>
+          <td class="tc tmono fw6 c-neg" id="ft-gap">—</td><td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ PROGRAM ANALYSIS ══ -->
+  <div class="page" id="pg-prog-analysis">
+    <div class="ph">
+      <div><div class="pht">Program Analysis</div><div class="phs">Per-program breakdown · all AMs combined</div></div>
+    </div>
+    <div class="tab-bar" id="prog-tabs">
+      <button class="tab-btn active" onclick="progTab('all',this)">All Programs</button>
+      <button class="tab-btn" onclick="progTab('AIP',this)">AIP</button>
+      <button class="tab-btn" onclick="progTab('IHOT',this)">IHOT</button>
+      <button class="tab-btn" onclick="progTab('CTC',this)">CTC</button>
+      <button class="tab-btn" onclick="progTab('FDP',this)">FDP Online</button>
+      <button class="tab-btn" onclick="progTab('IMP',this)">IMP</button>
+      <button class="tab-btn" onclick="progTab('CSP',this)">CSP</button>
+      <button class="tab-btn" onclick="progTab('TVS',this)">CSP TVS/Govt</button>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Achievement Heatmap <span class="ct-s">Actual vs plan · past months only</span>
+        <div class="row xs">
+          <span style="background:#bbdfc8;padding:1px 6px;border-radius:3px;color:#1e4d2f">≥100%</span>
+          <span style="background:#d4edda;padding:1px 6px;border-radius:3px;color:#1e4d2f">≥60%</span>
+          <span style="background:#fdf0df;padding:1px 6px;border-radius:3px;color:#a85200">≥30%</span>
+          <span style="background:#fce8e8;padding:1px 6px;border-radius:3px;color:#a82828">&lt;30%</span>
+        </div>
+      </div>
+      <div class="tw" id="heatmap-wrap"></div>
+    </div>
+    <div class="card">
+      <div class="ct" id="prog-tbl-title">All Programs — Full Year</div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Program</th><th class="tc">Annual Plan</th><th class="tc c-act">YTD Actual</th>
+          <th class="tc">% Done</th><th class="tc c-plan">Curr. Q Plan</th><th class="tc c-act">Curr. Q Act.</th>
+          <th class="tc c-out">Pipeline</th><th class="tc">Proj. EoY</th><th class="tc">On Track?</th>
+        </tr></thead>
+        <tbody id="prog-tbl"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ MONTHLY TRACKER ══ -->
+  <div class="page" id="pg-monthly">
+    <div class="ph">
+      <div><div class="pht">Monthly Tracker</div><div class="phs">Day-by-day cumulative · plan vs actual</div></div>
+      <div class="row">
+        <select id="mt-am" onchange="renderMonthly()" style="padding:6px 10px;border:1px solid var(--bdr2);border-radius:8px;font-size:12px;background:var(--sur);outline:none">
+          <option value="all">All AMs</option>
+          <option value="AM1">Rajiv Mehta</option><option value="AM2">Priya Shah</option>
+          <option value="AM3">Anil Desai</option><option value="AM4">Meena Patel</option>
+          <option value="AM5">Kiran Joshi</option><option value="AM6">Suresh Rao</option>
+        </select>
+        <select id="mt-mon" onchange="renderMonthly()" style="padding:6px 10px;border:1px solid var(--bdr2);border-radius:8px;font-size:12px;background:var(--sur);outline:none">
+          <!-- filled by JS -->
+        </select>
+      </div>
+    </div>
+    <div class="sg mb14" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc cb"><div class="sl">Month Plan</div><div class="sv" id="mt-plan">—</div><div class="ss" id="mt-ml">—</div></div>
+      <div class="sc cg"><div class="sl">Actual So Far</div><div class="sv" id="mt-act">—</div><div class="ss" id="mt-pct">—</div></div>
+      <div class="sc ca"><div class="sl">Remaining Gap</div><div class="sv" id="mt-gap">—</div><div class="ss" id="mt-rate">—</div></div>
+      <div class="sc"><div class="sl">Pipeline This Month</div><div class="sv c-out" id="mt-pipe">—</div><div class="ss">Expected enrolments</div></div>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Daily Log <span class="ct-s" id="mt-tbl-title">—</span></div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Date</th><th>Day</th>
+          <th class="tc">AIP</th><th class="tc">IHOT</th><th class="tc">CTC</th><th class="tc">FDP</th><th class="tc">IMP</th><th class="tc">CSP</th><th class="tc">TVS</th>
+          <th class="tc fw7">Total</th><th class="tc">Cumul.</th><th class="tc">vs Pace</th>
+        </tr></thead>
+        <tbody id="daily-body"></tbody>
+        <tfoot><tr style="background:var(--s2)">
+          <td colspan="2" class="fw6 sm">Month Total</td>
+          <td class="tc tmono fw6" id="dt-aip">—</td><td class="tc tmono fw6" id="dt-ihot">—</td>
+          <td class="tc tmono fw6" id="dt-ctc">—</td><td class="tc tmono fw6" id="dt-fdp">—</td>
+          <td class="tc tmono fw6" id="dt-imp">—</td><td class="tc tmono fw6" id="dt-csp">—</td>
+          <td class="tc tmono fw6" id="dt-tvs">—</td>
+          <td class="tc tmono fw7" id="dt-all">—</td><td></td><td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="ct">AM-wise This Month <span class="ct-s">Each AM vs own monthly plan</span></div>
+      <div id="mt-am-bars"></div>
+    </div>
+  </div>
+
+  <!-- ══ PIPELINE & OUTLOOK ══ -->
+  <div class="page" id="pg-pipeline">
+    <div class="ph">
+      <div><div class="pht">Pipeline &amp; Outlook</div><div class="phs">All AM pipelines · sourced from AM portal STATE.pipeline</div></div>
+    </div>
+    <div class="sg mb14" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc ca"><div class="sl">Total Active Pipeline</div><div class="sv" id="pv-total">—</div><div class="ss" id="pv-deals">—</div></div>
+      <div class="sc cg"><div class="sl">High Confidence</div><div class="sv" id="pv-high">—</div><div class="ss">Likely to convert</div></div>
+      <div class="sc cb"><div class="sl">Weighted Forecast</div><div class="sv" id="pv-weighted">—</div><div class="ss">H×100% M×70% L×40%</div></div>
+      <div class="sc"><div class="sl">This Month Pipeline</div><div class="sv" id="pv-month">—</div><div class="ss" id="pv-month-lbl">—</div></div>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Quarterly Outlook — Actual + Active Pipeline by Quarter</div>
+      <div class="qstrip" id="pv-qstrip"></div>
+      <div class="sep"></div>
+      <div class="ct">Pipeline by AM</div>
+      <div id="pv-am-bars"></div>
+    </div>
+    <div class="card">
+      <div class="ct">All Active Deals <span class="ct-s" id="pv-count">—</span>
+        <div class="row">
+          <select id="pv-conf" onchange="renderPipeline()" style="padding:5px 8px;border:1px solid var(--bdr2);border-radius:7px;font-size:11px;background:var(--sur);outline:none;cursor:pointer">
+            <option value="all">All Confidence</option><option>High</option><option>Medium</option><option>Low</option>
+          </select>
+          <select id="pv-am" onchange="renderPipeline()" style="padding:5px 8px;border:1px solid var(--bdr2);border-radius:7px;font-size:11px;background:var(--sur);outline:none;cursor:pointer">
+            <option value="all">All AMs</option>
+            <option value="AM1">Rajiv</option><option value="AM2">Priya</option><option value="AM3">Anil</option>
+            <option value="AM4">Meena</option><option value="AM5">Kiran</option><option value="AM6">Suresh</option>
+          </select>
+          <select id="pv-qtr" onchange="renderPipeline()" style="padding:5px 8px;border:1px solid var(--bdr2);border-radius:7px;font-size:11px;background:var(--sur);outline:none;cursor:pointer">
+            <option value="all">All Quarters</option><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option>
+          </select>
+        </div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>AM</th><th>Program</th><th>Course</th><th>Exp. Month</th>
+          <th class="tc">Quarter</th><th class="tc">Count</th><th class="tc">Confidence</th><th>Notes</th>
+        </tr></thead>
+        <tbody id="pv-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ AOF REPORT ══ -->
+  <div class="page" id="pg-aof">
+    <div class="ph">
+      <div><div class="pht">AOF Report</div><div class="phs">Plan / Actual / Outlook — month-wise</div></div>
+    </div>
+    <div class="tab-bar" id="aof-tabs">
+      <button class="tab-btn active" onclick="aofTab('consolidated',this)">Consolidated</button>
+      <button class="tab-btn" onclick="aofTab('AM1',this)">Rajiv</button>
+      <button class="tab-btn" onclick="aofTab('AM2',this)">Priya</button>
+      <button class="tab-btn" onclick="aofTab('AM3',this)">Anil</button>
+      <button class="tab-btn" onclick="aofTab('AM4',this)">Meena</button>
+      <button class="tab-btn" onclick="aofTab('AM5',this)">Kiran</button>
+      <button class="tab-btn" onclick="aofTab('AM6',this)">Suresh</button>
+    </div>
+    <div class="card mb14">
+      <div class="ct" id="aof-card-title">Consolidated AOF — All 6 AMs</div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Month</th><th class="tc c-plan">Plan</th><th class="tc c-act">Actual</th>
+          <th class="tc c-out">Outlook (Weighted Pipeline)</th><th class="tc">GAP</th>
+          <th class="tc">Achv%</th><th class="tc">Status</th>
+        </tr></thead>
+        <tbody id="aof-body"></tbody>
+        <tfoot><tr style="background:var(--s2)">
+          <td class="fw6 sm">Annual Total</td>
+          <td class="tc tmono fw6 c-plan" id="aof-tp">—</td>
+          <td class="tc tmono fw6 c-act" id="aof-ta">—</td>
+          <td class="tc tmono fw6 c-out" id="aof-to">—</td>
+          <td class="tc tmono fw6" id="aof-tg">—</td>
+          <td class="tc tmono fw6" id="aof-tpct">—</td>
+          <td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="ct">Quarter Summary — Actual + Pipeline per Quarter</div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>Quarter</th><th class="tc c-plan">Plan</th><th class="tc c-act">Actual</th>
+          <th class="tc c-out">Pipeline (in this quarter)</th><th class="tc">Projected</th><th class="tc">GAP</th><th class="tc">Status</th>
+        </tr></thead>
+        <tbody id="aof-qtr-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ WEEKLY SUBMISSIONS ══ -->
+  <div class="page" id="pg-submissions">
+    <div class="ph">
+      <div><div class="pht">Weekly Submissions</div><div class="phs">Weekly plan submission status · current week</div></div>
+      <span class="pill pill-a" id="sub-pill">— of 6 submitted</span>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Submission Status — Current Week</div>
+      <div class="ws-grid" id="ws-grid"></div>
+    </div>
+    <div class="card mb14">
+      <div class="ct">Weekly Plans by Program <span class="ct-s">Submitted AMs only · sum across Mon–Fri</span></div>
+      <div class="tw"><table>
+        <thead><tr>
+          <th>AM</th><th>Status</th>
+          <th class="tc">AIP</th><th class="tc">IHOT</th><th class="tc">CTC</th>
+          <th class="tc">FDP</th><th class="tc">IMP</th><th class="tc">CSP</th><th class="tc">TVS</th>
+          <th class="tc fw7">Week Total</th><th class="tc">vs Month Rem.</th>
+        </tr></thead>
+        <tbody id="sub-body"></tbody>
+        <tfoot><tr style="background:var(--s2)">
+          <td colspan="2" class="fw6 sm">Team (submitted only)</td>
+          <td class="tc tmono fw6" id="st-aip">—</td><td class="tc tmono fw6" id="st-ihot">—</td>
+          <td class="tc tmono fw6" id="st-ctc">—</td><td class="tc tmono fw6" id="st-fdp">—</td>
+          <td class="tc tmono fw6" id="st-imp">—</td><td class="tc tmono fw6" id="st-csp">—</td>
+          <td class="tc tmono fw6" id="st-tvs">—</td>
+          <td class="tc tmono fw7" id="st-all">—</td><td></td>
+        </tr></tfoot>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="ct">4-Week Team Trend</div>
+      <div class="tw"><table>
+        <thead><tr><th>Week</th><th class="tc c-plan">Team Plan</th><th class="tc c-act">Actual</th><th class="tc">Achv%</th><th class="tc">Top AM</th><th class="tc">Needs Attention</th></tr></thead>
+        <tbody>
+          <tr><td class="sm">26–31 May</td><td class="tc tmono c-plan">240</td><td class="tc tmono c-act">198</td><td class="tc"><span class="badge ba">83%</span></td><td class="tc xs">Priya Shah</td><td class="tc xs muted">Suresh Rao</td></tr>
+          <tr><td class="sm">19–24 May</td><td class="tc tmono c-plan">228</td><td class="tc tmono c-act">215</td><td class="tc"><span class="badge bg">94%</span></td><td class="tc xs">Rajiv Mehta</td><td class="tc xs muted">—</td></tr>
+          <tr><td class="sm">12–17 May</td><td class="tc tmono c-plan">235</td><td class="tc tmono c-act">180</td><td class="tc"><span class="badge br">77%</span></td><td class="tc xs">Anil Desai</td><td class="tc xs muted">Kiran Joshi</td></tr>
+          <tr><td class="sm">5–10 May</td><td class="tc tmono c-plan">220</td><td class="tc tmono c-act">209</td><td class="tc"><span class="badge bg">95%</span></td><td class="tc xs">Meena Patel</td><td class="tc xs muted">—</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// LOCAL-STORAGE DATA LAYER  (replaces Supabase — same API shape)
+// All three portals share one localStorage key 'st_db'
+// ═══════════════════════════════════════════════════════════════════
+const DB_KEY = 'st_db';
+
+// ── UTILITY FUNCTIONS (used throughout all render functions) ──
+const $ = id => document.getElementById(id);
+const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+const pct = (a, b) => b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
+const sumArr = arr => (arr || []).reduce((s, v) => s + (Number(v) || 0), 0);
+function pBar(p, cls='') {
+  const c = p >= 80 ? '' : p >= 50 ? ' am' : ' rd';
+  return `<div class="pbar"><div class="pf${c}${cls}" style="width:${Math.min(100,p)}%"></div></div>`;
+}
+
+function dbRead() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY) || '{}'); } catch(e) { return {}; }
+}
+function dbWrite(db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  // Notify other tabs/portals open in same browser
+  try { new BroadcastChannel('st_db_update').postMessage({ts: Date.now()}); } catch(e) {}
+}
+function dbTable(name) {
+  const db = dbRead();
+  if (!db[name]) db[name] = [];
+  return db[name];
+}
+function dbTableSave(name, rows) {
+  const db = dbRead();
+  db[name] = rows;
+  dbWrite(db);
+}
+
+// Seed demo profiles if none exist
+function seedProfiles() {
+  const db = dbRead();
+  if (db.profiles && db.profiles.length) return;
+  db.profiles = [
+    {id:'AM1', name:'Rajiv Mehta',  role:'AM', territory:'Ahmedabad',     password:'am1pass'},
+    {id:'AM2', name:'Priya Shah',   role:'AM', territory:'Surat',          password:'am2pass'},
+    {id:'AM3', name:'Anil Desai',   role:'AM', territory:'Surat Interior', password:'am3pass'},
+    {id:'AM4', name:'Meena Patel',  role:'AM', territory:'Rajkot',         password:'am4pass'},
+    {id:'AM5', name:'Kiran Joshi',  role:'AM', territory:'Vadodara',       password:'am5pass'},
+    {id:'AM6', name:'Suresh Rao',   role:'AM', territory:'North Gujarat',  password:'am6pass'},
+    {id:'MM1', name:'Vikram Singh', role:'MM', territory:'All Regions',    password:'mmpass'},
+    {id:'MGT1',name:'Anand Gupta',  role:'Management', territory:'',       password:'mgtpass'},
+  ];
+  dbWrite(db);
+}
+
+// ── CRUD helpers ────────────────────────────────────────────────────
+function dbInsert(table, row) {
+  const rows = dbTable(table);
+  if (!row.id) row.id = table + '_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  if (!row.created_at) row.created_at = new Date().toISOString();
+  rows.push(row);
+  dbTableSave(table, rows);
+  return { data: row, error: null };
+}
+
+function dbUpsert(table, newRows, conflictKeys) {
+  let rows = dbTable(table);
+  newRows.forEach(nr => {
+    const idx = rows.findIndex(r => conflictKeys.every(k => r[k] === nr[k]));
+    if (idx >= 0) rows[idx] = { ...rows[idx], ...nr };
+    else { if(!nr.id) nr.id = table+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); rows.push(nr); }
+  });
+  dbTableSave(table, rows);
+  return { data: newRows, error: null };
+}
+
+function dbUpdate(table, where, updates) {
+  const rows = dbTable(table);
+  rows.forEach((r, i) => {
+    if (Object.entries(where).every(([k,v]) => r[k] === v)) rows[i] = { ...r, ...updates };
+  });
+  dbTableSave(table, rows);
+  return { data: null, error: null };
+}
+
+function dbDelete(table, where) {
+  let rows = dbTable(table);
+  rows = rows.filter(r => !Object.entries(where).every(([k,v]) => r[k] === v));
+  dbTableSave(table, rows);
+  return { data: null, error: null };
+}
+
+function dbSelect(table, filters={}) {
+  let rows = dbTable(table);
+  Object.entries(filters).forEach(([k,v]) => {
+    if (v && v.__op === 'gte') rows = rows.filter(r => r[k] >= v.val);
+    else if (v && v.__op === 'neq') rows = rows.filter(r => r[k] !== v.val);
+    else if (v && v.__op === 'eq')  rows = rows.filter(r => r[k] === v.val);
+    else if (v !== undefined) rows = rows.filter(r => r[k] === v);
+  });
+  return { data: rows, error: null };
+}
+
+// Live update listener — re-render when another tab writes
+try {
+  const _bc = new BroadcastChannel('st_db_update');
+  _bc.onmessage = () => { if (typeof onDbUpdate === 'function') onDbUpdate(); };
+} catch(e) {}
+
+// Fake auth session (stored in sessionStorage so it clears on tab close)
+const AUTH_KEY = 'st_session';
+function getSession() {
+  try { return JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null'); } catch(e) { return null; }
+}
+function setSession(user) { sessionStorage.setItem(AUTH_KEY, JSON.stringify(user)); }
+function clearSession() { sessionStorage.removeItem(AUTH_KEY); }
+function doSignOut() { clearSession(); window.location.href = "am-portal.html"; }
+
+// Excel Import helpers — SheetJS loaded on demand
+let XLSX_LIB = null;
+async function ensureXLSX() {
+  if (XLSX_LIB) return XLSX_LIB;
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => { XLSX_LIB = window.XLSX; res(XLSX_LIB); };
+    s.onerror = () => rej(new Error('SheetJS load failed'));
+    document.head.appendChild(s);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXCEL EXPORT (MM + Management portals)
+// ═══════════════════════════════════════════════════════════════════
+async function exportToExcel(type) {
+  toast('Building Excel…', 'ok');
+  try {
+    // Always refresh data before exporting
+    await loadAllData();
+    await ensureXLSX();
+    const XLSX = XLSX_LIB;
+    const wb   = XLSX.utils.book_new();
+    const ML   = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+    const MLbl = ML.map((m,i) => m+"'"+monthYY(i));
+
+    // ── Sheet 1: Annual Plan (per AM per program) ──
+    if (type === 'plan' || type === 'all') {
+      const rows = [
+        ['SalesTrack — Annual Plan · ' + getCurrentFY()],
+        [],
+        ['AM', 'Territory', 'Program', ...MLbl, 'Annual Total']
+      ];
+      // Read directly from DB so we get per-AM data (not consolidated PROGS.plan)
+      const allPlans = dbTable('annual_plan').filter(r => r.fy === getCurrentFY());
+      const profiles = dbSelect('profiles',{role:'AM'}).data;
+
+      profiles.forEach(prof => {
+        let amTotal = 0;
+        PROGS.forEach(p => {
+          const planRow = allPlans.find(r => r.am_id === prof.id && r.program_id === p.id);
+          const months = Array(12).fill(0).map((_,i) => planRow ? (planRow['month_'+i]||0) : 0);
+          const rowTotal = months.reduce((a,b)=>a+b,0);
+          amTotal += rowTotal;
+          rows.push([prof.name, prof.territory||'', p.name||p.id, ...months, rowTotal]);
+        });
+        rows.push([prof.name+' TOTAL', '', '', ...Array(12).fill(''), amTotal]);
+        rows.push([]);
+      });
+
+      // Consolidated row at bottom
+      rows.push(['CONSOLIDATED TOTAL','','', ...ML.map((_,mi)=>PROGS.reduce((s,p)=>s+p.plan[mi],0)), PROGS.reduce((s,p)=>s+p.plan.reduce((a,b)=>a+b,0),0)]);
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{wch:22},{wch:16},{wch:18},...Array(12).fill({wch:8}),{wch:12}];
+      XLSX.utils.book_append_sheet(wb, ws, 'Annual Plan');
+    }
+
+    // ── Sheet 2: AOF Actuals (per AM per program per course per month) ──
+    if (type === 'aof' || type === 'all') {
+      const rows = [
+        ['SalesTrack — AOF Actuals · ' + getCurrentFY()],
+        [],
+        ['AM', 'Territory', 'Program', 'Course', ...MLbl, 'Total']
+      ];
+
+      // Use AMS.actuals which is already loaded (mapped from DB with correct field names)
+      // AMS.actuals has {date, prog, course, count}
+      AMS.forEach(am => {
+        PROGS.forEach(p => {
+          // Get unique courses for this AM + program
+          const courses = [...new Set(
+            am.actuals.filter(a => a.prog === p.id).map(a => a.course).filter(Boolean)
+          )];
+
+          if (!courses.length) {
+            // No actuals — still show row with zeros so plan can be compared
+            const planRow = dbTable('annual_plan').find(r => r.am_id === am.id && r.program_id === p.id && r.fy === getCurrentFY());
+            const planMonths = Array(12).fill(0).map((_,i) => planRow ? (planRow['month_'+i]||0) : 0);
+            rows.push([am.name, am.region, p.name||p.id, '(no actuals)', ...Array(12).fill(0), 0]);
+          } else {
+            courses.forEach(course => {
+              const months = Array(12).fill(0);
+              am.actuals
+                .filter(a => a.prog === p.id && a.course === course)
+                .forEach(a => {
+                  const mi = monthIdxFromDate(a.date); // AMS uses .date not .entry_date
+                  if (mi >= 0 && mi < 12) months[mi] += a.count;
+                });
+              rows.push([am.name, am.region, p.name||p.id, course, ...months, months.reduce((a,b)=>a+b,0)]);
+            });
+          }
+        });
+        rows.push([]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{wch:22},{wch:16},{wch:16},{wch:30},...Array(12).fill({wch:7}),{wch:8}];
+      XLSX.utils.book_append_sheet(wb, ws, 'AOF Actuals');
+    }
+
+    // ── Sheet 3: Weekly Plan summary ──
+    if (type === 'weekly' || type === 'all') {
+      const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+      const rows = [
+        ['SalesTrack — Weekly Plan · Week of ' + new Date().toLocaleDateString('en-IN')],
+        [],
+        ['AM', 'Territory', 'Submitted', 'Program', ...DAYS, 'Week Total']
+      ];
+      AMS.forEach(am => {
+        PROGS.forEach(p => {
+          const wp = am.weekPlan[p.id] || [0,0,0,0,0,0];
+          rows.push([am.name, am.region, am.submitted?'Yes':'No', p.name||p.id, ...wp, wp.reduce((a,b)=>a+b,0)]);
+        });
+        rows.push([]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{wch:22},{wch:16},{wch:10},{wch:16},...Array(6).fill({wch:7}),{wch:10}];
+      XLSX.utils.book_append_sheet(wb, ws, 'Weekly Plan');
+    }
+
+    if (!wb.SheetNames.length) { toast('No data to export','warn'); return; }
+    const fname = 'SalesTrack_Export_' + type + '_' + new Date().toISOString().slice(0,10) + '.xlsx';
+    XLSX.writeFile(wb, fname);
+    toast('Exported: ' + fname, 'ok');
+  } catch(e) { toast('Export failed: ' + e.message, 'warn'); console.error('Export error:', e); }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DATA — EXACTLY MATCHING AM PORTAL STRUCTURE
+// Key facts verified from am-portal-v3.html:
+//  • PROGS[].plan[monthIdx] — per-program monthly plan (0=Apr … 11=Mar)
+//  • STATE.actuals[]{date,prog,course,count,notes,time}
+//  • STATE.pipeline[]{prog,course,month,quarter,count,conf,notes,status}
+//    - month label format: "Jun '26" (pipeMonthLabel = MONTHS[mi]+" '"+(monthYY(mi)))
+//    - quarter key: d.quarter (not d.qtr!) — values 'Q1','Q2','Q3','Q4'
+//    - status: 'active' | 'converted'
+//    - conf: 'High' | 'Medium' | 'Low'
+//  • STATE.weekPlan — {progId: [mon,tue,wed,thu,fri,sat?]}
+//  • monthIdxFromDate: (month-3+12)%12  (Apr=0 … Mar=11)
+//  • QMAP: {Apr:Q1,May:Q1,Jun:Q1,Jul:Q2,Aug:Q2,Sep:Q2,Oct:Q3,...,Jan:Q4,Feb:Q4,Mar:Q4}
+//  • Weighted pipeline: High=1.0, Medium=0.7, Low=0.4
+//  • Annual plan = individual per AM (not shared/multiplied)
+// ═══════════════════════════════════════════════════════════════════
+
+const MONTHS=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+
+// ═══════════════════════════════════════════════════════════════════
+// DYNAMIC DATE HELPERS  — all dates computed from real clock
+// ═══════════════════════════════════════════════════════════════════
+function getCurrentFY() {
+  const now = new Date(), yr = now.getFullYear();
+  return now.getMonth() >= 3 ? yr+'-'+String(yr+1).slice(2) : (yr-1)+'-'+String(yr).slice(2);
+}
+function getFYStartYear() {
+  const now = new Date();
+  return now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+}
+// mi = 0 (Apr) … 11 (Mar)
+function monthYY(mi) {
+  const fyStart = getFYStartYear();
+  return String(mi <= 8 ? fyStart : fyStart + 1).slice(2);
+}
+function getMonthLabel(mi) { return MONTHS[mi] + " '" + monthYY(mi); }
+function pipeMonthLabel(mi) { return MONTHS[mi] + " '" + monthYY(mi); }
+function getCurrentMonthIdx() { return (new Date().getMonth() - 3 + 12) % 12; }
+function getCurrentFYStart() {
+  return getFYStartYear() + '-04-01';
+}
+function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+function getMondayOfCurrentWeek() {
+  const d = new Date(), day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(new Date().setDate(diff)).toISOString().split('T')[0];
+}
+function getWeekLabel() {
+  const mon = new Date(), day = mon.getDay();
+  mon.setDate(mon.getDate() - (day === 0 ? 6 : day - 1));
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  const fmt = d => d.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+  return fmt(mon) + '–' + fmt(fri) + ' ' + fri.getFullYear();
+}
+function getWeekNumber() {
+  const now = new Date();
+  const fyStart = new Date(getFYStartYear(), 3, 1); // Apr 1
+  const diff = Math.floor((now - fyStart) / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(1, diff + 1);
+}
+function getFYLabel() {
+  const s = getFYStartYear();
+  return s + '-' + String(s + 1).slice(2);
+}
+function getCurQuarter() {
+  return ['Q1','Q1','Q1','Q2','Q2','Q2','Q3','Q3','Q3','Q4','Q4','Q4'][getCurrentMonthIdx()];
+}
+function getCurQuarterLabel() {
+  return getCurQuarter() + ': ' + ['Apr–Jun','Apr–Jun','Apr–Jun','Jul–Sep','Jul–Sep','Jul–Sep','Oct–Dec','Oct–Dec','Oct–Dec','Jan–Mar','Jan–Mar','Jan–Mar'][getCurrentMonthIdx()];
+}
+function buildPipelineMonthOptions() {
+  // Returns all 10 remaining months from current month through end of FY
+  const mi = getCurrentMonthIdx();
+  let html = '';
+  for (let i = mi; i < 12; i++) {
+    const q = ['Q1','Q1','Q1','Q2','Q2','Q2','Q3','Q3','Q3','Q4','Q4','Q4'][i];
+    html += `<option data-q="${q}">${getMonthLabel(i)}</option>`;
+  }
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DATA LIFECYCLE MANAGER
+// Runs on every portal load — cleans stale data safely
+// ═══════════════════════════════════════════════════════════════════
+function runLifecycle() {
+  const db = dbRead();
+  const today = getTodayStr();
+  const fy    = getCurrentFY();
+
+  // ── 1. WEEKLY PLANS: keep only last 8 weeks ──────────────────────
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - 56); // 8 weeks back
+  const cutoffStr = cutoff.toISOString().split('T')[0];
+  if (db.weekly_plans) {
+    const before = db.weekly_plans.length;
+    db.weekly_plans = db.weekly_plans.filter(w => w.week_start >= cutoffStr);
+    if (db.weekly_plans.length < before) console.log('[lifecycle] pruned', before - db.weekly_plans.length, 'old weekly plans');
+  }
+
+  // ── 2. PIPELINE: auto-expire deals whose expected month has passed ─
+  // Build a set of past month labels (any month whose end date < today)
+  if (db.pipeline) {
+    const fyStart = getFYStartYear();
+    db.pipeline.forEach(deal => {
+      if (deal.status !== 'active') return;
+      // expected_month is like "Jun '26" — parse it
+      const parts = deal.expected_month ? deal.expected_month.split(" '") : null;
+      if (!parts || parts.length < 2) return;
+      const mName = parts[0]; const yy = parseInt(parts[1]);
+      const fullYear = yy >= 50 ? 1900 + yy : 2000 + yy;
+      const mIdx = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(mName);
+      if (mIdx < 0) return;
+      // Last day of that month
+      const lastDay = new Date(fullYear, mIdx + 1, 0).toISOString().split('T')[0];
+      if (lastDay < today) {
+        deal.status = 'expired';
+        deal.expired_at = today;
+      }
+    });
+  }
+
+  // ── 3. PIPELINE ARCHIVE: move converted/lost/expired > 60 days old ─
+  if (db.pipeline) {
+    const archiveCutoff = new Date();
+    archiveCutoff.setDate(archiveCutoff.getDate() - 60);
+    const archiveCutoffStr = archiveCutoff.toISOString().split('T')[0];
+    const toArchive = db.pipeline.filter(d =>
+      d.status !== 'active' &&
+      (d.expired_at || d.updated_at || d.created_at || '') < archiveCutoffStr
+    );
+    if (toArchive.length) {
+      if (!db.pipeline_archive) db.pipeline_archive = [];
+      db.pipeline_archive.push(...toArchive);
+      db.pipeline = db.pipeline.filter(d =>
+        !(d.status !== 'active' &&
+          (d.expired_at || d.updated_at || d.created_at || '') < archiveCutoffStr)
+      );
+      console.log('[lifecycle] archived', toArchive.length, 'pipeline deals');
+    }
+  }
+
+  // ── 4. EXCEL REFS: cap to last 3 per AM ──────────────────────────
+  if (db.excel_refs && db.excel_refs.length > 3) {
+    // sort by imported_at desc, keep last 3
+    db.excel_refs.sort((a,b) => (b.imported_at||'').localeCompare(a.imported_at||''));
+    db.excel_refs = db.excel_refs.slice(0, 3);
+    console.log('[lifecycle] trimmed excel_refs to 3');
+  }
+
+  // ── 5. MONTHLY CLOSE: record last-run month to avoid re-running ──
+  const lastCloseKey = 'st_last_close';
+  const curMonthKey = getFYStartYear() + '-' + String(getCurrentMonthIdx()).padStart(2,'0');
+  let lastClose = '';
+  try { lastClose = localStorage.getItem(lastCloseKey) || ''; } catch(e) {}
+  if (lastClose !== curMonthKey) {
+    // First run of this month — nothing extra needed beyond above
+    // (actuals are kept forever, filtered by FY on read)
+    try { localStorage.setItem(lastCloseKey, curMonthKey); } catch(e) {}
+  }
+
+  dbWrite(db);
+}
+
+// ── MM_STATE PERSISTENCE ─────────────────────────────────────────────
+const MM_STATE_KEY = 'st_mm_state';
+function loadMMState() {
+  try {
+    const raw = localStorage.getItem(MM_STATE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+function saveMMState(state) {
+  try {
+    // Only persist serialisable parts (drop functions if any crept in)
+    const toSave = {
+      weekReviewNotes: state.weekReviewNotes || {},
+      reviewStatuses:  state.reviewStatuses  || {},
+      escalations:     state.escalations     || [],
+      aofComments:     state.aofComments     || {},
+      mobilization:    state.mobilization    || []
+    };
+    localStorage.setItem(MM_STATE_KEY, JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+
+const CUR_MI = getCurrentMonthIdx();
+
+// Quarter maps — matching AM portal exactly
+const QMAP={'Apr':'Q1','May':'Q1','Jun':'Q1','Jul':'Q2','Aug':'Q2','Sep':'Q2','Oct':'Q3','Nov':'Q3','Dec':'Q3','Jan':'Q4','Feb':'Q4','Mar':'Q4'};
+const QUARTERS={Q1:[0,1,2],Q2:[3,4,5],Q3:[6,7,8],Q4:[9,10,11]};
+const QNAMES={Q1:'Apr–Jun',Q2:'Jul–Sep',Q3:'Oct–Dec',Q4:'Jan–Mar'};
+
+// Programs — initialized empty, filled from DB
+const PROGS=[
+  {id:'AIP', label:'AIP',          color:'#2d5a3d', courses:[], plan:Array(12).fill(0)},
+  {id:'IHOT',label:'IHOT',         color:'#1d4ed8', courses:[], plan:Array(12).fill(0)},
+  {id:'CTC', label:'CTC',          color:'#7c3aed', courses:[], plan:Array(12).fill(0)},
+  {id:'FDP', label:'FDP Online',   color:'#b35c00', courses:[], plan:Array(12).fill(0)},
+  {id:'IMP', label:'IMP',          color:'#0f7c72', courses:[], plan:Array(12).fill(0)},
+  {id:'CSP', label:'CSP',          color:'#c026d3', courses:[], plan:Array(12).fill(0)},
+  {id:'TVS', label:'CSP TVS/Govt', color:'#dc2626', courses:[], plan:Array(12).fill(0)}
+];
+
+// AMS — loaded from DB
+let AMS = [];
+
+async function loadAllData() {
+  const weekStart = getMondayOfCurrentWeek();
+  const profiles  = dbSelect('profiles',{role:'AM'}).data;
+  const annPlans  = dbSelect('annual_plan',{fy:getCurrentFY()}).data;
+  const allActs   = dbTable('actuals').filter(a=>a.entry_date>=getCurrentFYStart());
+  const pipeline  = dbTable('pipeline').filter(d=>d.status!=='lost');
+  const weekPlans = dbTable('weekly_plans').filter(w=>w.week_start===weekStart);
+
+  PROGS.forEach(p=>{
+    const rows=annPlans.filter(r=>r.program_id===p.id);
+    p.plan=Array(12).fill(0).map((_,mi)=>rows.reduce((s,r)=>s+(r['month_'+mi]||0),0));
+  });
+
+  const COLORS=['#1e4d2f','#1740c0','#7c3aed','#b35c00','#0f7c72','#c026d3'];
+  AMS=(profiles||[]).map((p,idx)=>{
+    const myActs=allActs.filter(a=>a.am_id===p.id);
+    const myPipe=pipeline.filter(d=>d.am_id===p.id);
+    const myWeek=weekPlans.filter(w=>w.am_id===p.id);
+    const weekPlan={};
+    myWeek.forEach(w=>{weekPlan[w.program_id]=[w.mon,w.tue,w.wed,w.thu,w.fri,w.sat];});
+    return{
+      id:p.id,name:p.name,
+      init:p.name.split(' ').map(w=>w[0]).join('').slice(0,2),
+      region:p.territory||'',color:COLORS[idx%COLORS.length],
+      submitted:myWeek.some(w=>w.submitted),
+      actuals:myActs.map(r=>({date:r.entry_date,prog:r.program_id,course:r.course,count:r.count})),
+      pipeline:myPipe.map(r=>({prog:r.program_id,course:r.course,month:r.expected_month,quarter:r.quarter,count:r.count,conf:r.confidence,notes:r.notes,status:r.status})),
+      weekPlan
+    };
+  });
+
+  ['mt-am','pv-am'].forEach(selId=>{
+    const sel=document.getElementById(selId);if(!sel)return;
+    sel.innerHTML='<option value="all">All AMs</option>'+AMS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  });
+  const aofTabs=document.getElementById('aof-tabs');
+  if(aofTabs){
+    aofTabs.innerHTML = ['<button class="tab-btn active" onclick="aofTab(\'consolidated\',this)">Consolidated</button>',
+      ...AMS.map(a=>'<button class="tab-btn" onclick="aofTab(\''+a.id+'\',this)">'+a.name.split(' ')[0]+'</button>')
+    ].join('');
+  }
+  const amTabs=document.getElementById('am-tabs');
+  if(amTabs){
+        amTabs.innerHTML = ['<button class="tab-btn active" onclick="amTab(\'all\',this)">All AMs</button>',
+      ...AMS.map(a=>'<button class="tab-btn" onclick="amTab(\''+a.id+'\',this)">'+a.name.split(' ')[0]+'</button>')
+    ].join('');
+  }
+  renderOverview();
+  const subCount=AMS.filter(a=>a.submitted).length;
+  const sPill=$('sub-pill');
+  if(sPill){sPill.textContent=subCount+' of '+AMS.length+' submitted';sPill.className='pill '+(subCount===AMS.length?'pill-g':subCount>=3?'pill-a':'pill-r');}
+}
+
+
+
+
+
+
+const PAGE_TITLES={
+  'overview':'Executive Overview',
+  'am-perf':'AM Performance',
+  'prog-analysis':'Program Analysis',
+  'monthly':'Monthly Tracker',
+  'pipeline':'Pipeline & Outlook',
+  'aof':'AOF Report',
+  'submissions':'Weekly Submissions'
+};
+
+// Filter state — declared here so RENDERERS can call renders before any tab is clicked
+let curAmF = 'all', curProgF = 'all', curAofF = 'consolidated';
+
+const RENDERERS={
+  'overview':renderOverview,
+  'am-perf':()=>renderAMPerf(curAmF),
+  'prog-analysis':()=>renderProgAnalysis(curProgF),
+  'monthly':renderMonthly,
+  'pipeline':renderPipeline,
+  'aof':()=>renderAOF(curAofF),
+  'submissions':renderSubmissions
+};
+
+function nav(key){
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  // Show target page — pages use 'pg-' prefix
+  const pg=$('pg-'+key);
+  if(pg) pg.classList.add('active');
+  // Update topbar title
+  set('topbar-title', PAGE_TITLES[key]||key);
+  // Update nav active state
+  document.querySelectorAll('.ni').forEach(b=>{
+    b.classList.toggle('active', (b.getAttribute('onclick')||'').includes("'"+key+"'"));
+  });
+  // Render page content — deferred so canvas has correct width
+  if(RENDERERS[key]) RENDERERS[key]();
+}
+
+
+function teamPipeWeighted(filter){ return AMS.reduce((s,a)=>s+amPipeWeighted(a,filter),0); }
+
+
+function renderQStrip(elId){
+  const el=$(elId); if(!el)return;
+  const curQ=QMAP[MONTHS[CUR_MI]];
+  el.innerHTML=Object.entries(QUARTERS).map(([q,mis])=>{
+    const qPlan=mis.reduce((s,mi)=>s+teamMPlan(mi),0);
+    const qAct=mis.reduce((s,mi)=>s+teamMAct(mi),0);
+    // Pipeline filtered to this quarter — using d.quarter field (matching AM portal)
+    const qPipe=teamPipeQtr(q);
+    const p=pct(qAct,qPlan);
+    const isCur=q===curQ;
+    const qIdx=Object.keys(QUARTERS).indexOf(q), curIdx=Object.keys(QUARTERS).indexOf(curQ);
+    const isPast=qIdx<curIdx;
+    return`<div class="qcard${isCur?' cur':isPast?' past':''}">
+      <div class="qc-lbl">${q} ${QNAMES[q]}</div>
+      <div class="qc-val">${(qAct+qPipe).toLocaleString()} <span style="font-size:12px;font-weight:400;color:var(--t3)">/ ${qPlan.toLocaleString()}</span></div>
+      <div class="qc-sub">Act: ${qAct} · Pipe: ${qPipe} · ${p}%</div>
+      <div style="margin-top:8px">${pBar(p)}</div>
+    </div>`;
+  }).join('');
+}
+
+
+function monthIdxFromDate(dateStr){
+  const d=new Date(dateStr);
+  return (d.getMonth()-3+12)%12; // Apr=0, May=1, … Mar=11
+}
+
+
+function teamPipeQtr(q){ return AMS.reduce((s,a)=>s+amPipeQtr(a,q),0); }
+
+
+function amMAct(am,mi){return am.actuals.filter(e=>monthIdxFromDate(e.date)===mi).reduce((s,e)=>s+e.count,0);}
+
+
+function renderProgSummary(){
+  const body=$('prog-summary'); if(!body)return;
+  body.innerHTML=PROGS.map(p=>{
+    const ann=progTeamAnn(p.id), ytd=progTeamYTD(p.id);
+    const mp=progTeamMPlan(p.id,CUR_MI), ma=progTeamMAct(p.id,CUR_MI), pipe=progTeamPipe(p.id);
+    const achv=pct(ytd,ann);
+    return`<tr>
+      <td><span class="fw6" style="color:${p.color}">${p.label}</span></td>
+      <td class="tc tmono">${ann}</td><td class="tc tmono c-act">${ytd}</td>
+      <td class="tc tmono c-plan">${mp}</td><td class="tc tmono c-act">${ma}</td>
+      <td class="tc tmono c-out">${pipe}</td>
+      <td class="tc"><div style="display:flex;align-items:center;gap:5px;min-width:100px">${pBar(achv)}<span class="xs">${achv}%</span></div></td>
+      <td class="tc">${sBadge(achv)}</td>
+    </tr>`;
+  }).join('');
+}
+
+
+function amPipeQtr(am,q){return am.pipeline.filter(d=>d.status==='active'&&d.quarter===q).reduce((s,d)=>s+d.count,0);}
+
+
+function trendArrow(a,b){return a>b?'<span style="color:var(--g)">↑</span>':a<b?'<span style="color:var(--rd)">↓</span>':'<span class="muted">→</span>';}
+
+
+function amTab(f,btn){document.querySelectorAll('#am-tabs .tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAMPerf(f);}
+
+
+function av(am,sz=22){return`<div class="av" style="width:${sz}px;height:${sz}px;background:${am.color};font-size:${Math.round(sz*.42)}px">${am.init}</div>`;}
+
+
+function renderAMPerf(f){
+  if(!AMS.length) return;
+  if(f!==undefined)curAmF=f;
+  const ams=curAmF==='all'?AMS:AMS.filter(a=>a.id===curAmF);
+  const ann=teamAnn(); // total; per-AM = ann/AMS.length
+  const perAMAnn = Math.round(ann / Math.max(AMS.length,1));
+  const ranked=[...AMS].sort((a,b)=>pct(amYTD(b),perAMAnn)-pct(amYTD(a),perAMAnn));
+
+  const grid=$('am-cards');
+  if(grid){
+    grid.style.gridTemplateColumns=ams.length===1?'repeat(2,1fr)':'repeat(3,1fr)';
+    grid.innerHTML=ams.map(a=>{
+      const ytd=amYTD(a), mAct=amMAct(a,CUR_MI), mPlan=Math.round(amMPlan(CUR_MI));
+      const pipe=amPipeTotal(a), p=pct(ytd,perAMAnn);
+      const isTop=ranked[0]?.id===a.id, isRisk=p<40;
+      return`<div class="amc${isTop?' top':isRisk?' risk':''}">
+        <div class="am-hdr">${av(a,34)}
+          <div><div class="fw6 sm">${a.name}${isTop?' 🏆':isRisk?' ⚠️':''}</div><div class="xs muted">${a.region}</div></div>
+        </div>
+        <div class="am-kpis">
+          <div><div class="akv" style="color:var(--g)">${ytd}</div><div class="akl">YTD Actual</div></div>
+          <div><div class="akv" style="color:var(--am)">${mAct}</div><div class="akl">This Month</div></div>
+          <div><div class="akv" style="color:var(--bl)">${pipe}</div><div class="akl">Pipeline</div></div>
+        </div>
+        <div class="xs muted mb8">YTD vs own annual target (${p}%)</div>
+        ${pBar(p)}
+        <div class="row mt8"><span class="xs muted">${ytd} / ${perAMAnn}</span><div class="spacer"></div>${sBadge(p)}</div>
+        <div class="sep"></div>
+        <div class="xs muted mb8">This month by program</div>
+        ${PROGS.map(pr=>{
+          const v=a.actuals.filter(e=>e.prog===pr.id&&monthIdxFromDate(e.date)===CUR_MI).reduce((s,e)=>s+e.count,0);
+          const pl=Math.round((pr.plan[CUR_MI]||0)/Math.max(AMS.length,1)), pp=pct(v,pl);
+          return`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
+            <span style="font-size:10px;width:36px;color:${pr.color};font-weight:600">${pr.id}</span>
+            <div style="flex:1">${pBar(pp)}</div>
+            <span class="xs tmono" style="width:28px;text-align:right">${v}</span>
+            <span class="xs muted">/</span><span class="xs tmono muted" style="width:20px">${pl}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  // Comparison table
+  const body=$('am-compare');
+  if(body){
+    let tA=0,tY=0,tMP=0,tMA=0,tP=0,tG=0;
+    body.innerHTML=AMS.map(a=>{
+      const ytd=amYTD(a), mAct=amMAct(a,CUR_MI), mPlan=Math.round(amMPlan(CUR_MI));
+      const pipe=amPipeTotal(a), gap=Math.max(0,perAMAnn-ytd-pipe);
+      const prev=amMAct(a,CUR_MI-1>0?CUR_MI-1:0);
+      tA+=perAMAnn;tY+=ytd;tMP+=mPlan;tMA+=mAct;tP+=pipe;tG+=gap;
+      const yp=pct(ytd,perAMAnn), mp=pct(mAct,mPlan);
+      return`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px">${av(a,22)}<span class="fw6 sm">${a.name}</span></div></td>
+        <td class="tc xs muted">${a.region}</td>
+        <td class="tc tmono">${perAMAnn}</td>
+        <td class="tc tmono c-act">${ytd}</td>
+        <td class="tc"><span class="badge ${yp>=80?'bg':yp>=50?'ba':'br'}">${yp}%</span></td>
+        <td class="tc tmono c-plan">${mPlan}</td>
+        <td class="tc tmono c-act">${mAct}</td>
+        <td class="tc"><span class="badge ${mp>=80?'bg':mp>=50?'ba':'br'}">${mp}%</span></td>
+        <td class="tc tmono c-out">${pipe}</td>
+        <td class="tc tmono ${gap>200?'c-neg':'c-pos'}">${gap}</td>
+        <td class="tc">${trendArrow(mAct,prev)}</td>
+      </tr>`;
+    }).join('');
+    set('ft-ann',tA.toLocaleString());set('ft-ytd',tY.toLocaleString());set('ft-ytdp',pct(tY,tA)+'%');
+    set('ft-mp',tMP.toLocaleString());set('ft-ma',tMA.toLocaleString());set('ft-map',pct(tMA,tMP)+'%');
+    set('ft-pipe',tP.toLocaleString());set('ft-gap',tG.toLocaleString());
+  }
+}
+
+
+function cBadge(c){return c==='High'?'<span class="badge bg">High</span>':c==='Medium'?'<span class="badge ba">Medium</span>':'<span class="badge br">Low</span>';}
+
+
+function renderAOF(f){
+  if(!AMS.length) return;
+  if(f!==undefined) curAofF=f;
+  const am=AMS.find(a=>a.id===curAofF);
+  set('aof-card-title', am ? am.name+' — Individual AOF' : 'Consolidated AOF — All 6 AMs');
+
+  // Quarter summary table
+  const qBody=$('aof-qtr-body');
+  if(qBody){
+    qBody.innerHTML=Object.entries(QUARTERS).map(([q,mis])=>{
+      const qPlan = am ? mis.reduce((s,mi)=>s+amMPlan(mi),0) : mis.reduce((s,mi)=>s+teamMPlan(mi),0);
+      const qAct  = am ? mis.reduce((s,mi)=>s+amMAct(am,mi),0) : mis.reduce((s,mi)=>s+teamMAct(mi),0);
+      // Quarter pipeline = deals with d.quarter===q (uses the quarter field from AM portal)
+      const qPipe = am
+        ? amPipeQtr(am,q)
+        : teamPipeQtr(q);
+      const outlook=qAct+qPipe;
+      const gap=qPlan-outlook;
+      const p=pct(qAct,qPlan);
+      const curQ=QMAP[MONTHS[CUR_MI]];
+      const isCur=q===curQ;
+      const isPast=Object.keys(QUARTERS).indexOf(q)<Object.keys(QUARTERS).indexOf(curQ);
+      const status=isPast?(qAct>=qPlan?'<span class="badge bg">✓ Met</span>':'<span class="badge br">Short</span>'):isCur?'<span class="badge ba">In Progress</span>':'<span class="badge bgr">Upcoming</span>';
+      return`<tr style="${isCur?'background:var(--gl)':''}">
+        <td class="fw6${isCur?' c-pos':''}">${q} <span class="xs muted">${QNAMES[q]}</span></td>
+        <td class="tc tmono c-plan">${qPlan}</td>
+        <td class="tc tmono c-act">${isPast||isCur?qAct:'—'}</td>
+        <td class="tc tmono c-out">${qPipe>0?qPipe:'—'}</td>
+        <td class="tc tmono fw6">${outlook.toLocaleString()}</td>
+        <td class="tc tmono ${gap<=0?'c-pos':'c-neg'}">${gap<=0?'+'+Math.abs(gap):'-'+gap}</td>
+        <td class="tc">${status}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Monthly AOF table
+  const body=$('aof-body'); if(!body)return;
+  let totP=0,totA=0,totO=0;
+  body.innerHTML=MONTHS.map((m,mi)=>{
+    const plan   = am ? amMPlan(mi) : teamMPlan(mi);
+    const actual = am ? amMAct(am,mi) : teamMAct(mi);
+    // Outlook = weighted pipeline whose month label starts with this month's name
+    const mLbl=pipeMonthLabel(mi);
+    const outlook = am
+      ? amPipeWeighted(am, d=>d.month===mLbl)
+      : teamPipeWeighted(d=>d.month===mLbl);
+    const isPast=mi<CUR_MI, isCur=mi===CUR_MI;
+    const gap=plan-actual-outlook;
+    const achv=pct(actual,plan);
+    totP+=plan; if(isPast||isCur){totA+=actual; totO+=outlook;}
+    const status=isPast?(actual>=plan?'<span class="badge bg">✓ Met</span>':'<span class="badge br">Short</span>'):isCur?'<span class="badge ba">In Progress</span>':'<span class="badge bgr">Upcoming</span>';
+    return`<tr style="${isCur?'background:var(--gl)':''}">
+      <td class="fw6 ${isCur?'c-pos':isPast?'':'muted'}">${getMonthLabel(mi)}${isCur?' ◀':''}</td>
+      <td class="tc tmono c-plan">${plan||'—'}</td>
+      <td class="tc tmono c-act">${(isPast||isCur)?actual:'—'}</td>
+      <td class="tc tmono c-out">${outlook>0?outlook:'—'}</td>
+      <td class="tc tmono ${gap<=0?'c-pos':'c-neg'}">${plan>0?(gap<=0?'+'+Math.abs(gap):'-'+Math.abs(gap)):'—'}</td>
+      <td class="tc xs tmono">${(isPast||isCur)?achv+'%':'—'}</td>
+      <td class="tc">${status}</td>
+    </tr>`;
+  }).join('');
+  const totG=totP-totA-totO;
+  set('aof-tp',totP.toLocaleString()); set('aof-ta',totA.toLocaleString());
+  set('aof-to',totO.toLocaleString());
+  set('aof-tg',(totG<=0?'+':'-')+Math.abs(totG).toLocaleString());
+  set('aof-tpct',pct(totA,totP)+'%');
+}
+
+
+function allActiveDeals(){
+  return AMS.flatMap(a=>a.pipeline.filter(d=>d.status==='active').map(d=>({...d,amId:a.id,amName:a.name,amColor:a.color,amInit:a.init})));
+}
+
+
+function renderOverview(){
+  if(!AMS.length) return; // wait for data
+  const ann=teamAnn(), ytd=teamYTD(), mAct=teamMAct(CUR_MI), mPlan=teamMPlan(CUR_MI);
+  const pipe=teamPipe(), gap=Math.max(0,ann-ytd-pipe);
+  const curQ=QMAP[MONTHS[CUR_MI]];
+
+  set('ov-ann',ann.toLocaleString()); set('ov-ytd',ytd.toLocaleString());
+  set('ov-ytd-s',pct(ytd,ann)+'% of annual target');
+  set('ov-ma',mAct.toLocaleString()); set('ov-ma-s','vs Plan: '+mPlan.toLocaleString());
+  set('ov-pipe',pipe.toLocaleString()); set('ov-pipe-s',allActiveDeals().length+' active deals');
+  set('ov-gap',gap.toLocaleString());
+
+  // Month bar
+  const mp=pct(mAct,mPlan);
+  set('ov-mpa',mAct); set('ov-mpp',mPlan); set('ov-mlbl',getLabel(CUR_MI));
+  set('ov-mpct',mp+'% done'); set('ov-mrem',(mPlan-mAct)+' remaining');
+  const mb=$('ov-mbar'); if(mb){mb.style.width=mp+'%';mb.className='pf'+(mp>=80?'':mp>=50?' am':' rd');}
+
+  // Quarter bar
+  const qMIs=QUARTERS[curQ];
+  const qPlan=qMIs.reduce((s,mi)=>s+teamMPlan(mi),0);
+  const qAct=qMIs.reduce((s,mi)=>s+teamMAct(mi),0);
+  const qp=pct(qAct,qPlan);
+  set('ov-qlbl',curQ+': '+QNAMES[curQ]);
+  set('ov-qa',qAct); set('ov-qp',qPlan);
+  set('ov-qpct',qp+'% of quarter done'); set('ov-qrem',(qPlan-qAct)+' left in '+curQ);
+  const qb=$('ov-qbar'); if(qb){qb.style.width=qp+'%';}
+
+  // Days remaining
+  const dl=getWorkingDaysLeft();
+  const pill=$('days-pill');
+  if(pill){pill.textContent=dl+' working days left in '+MONTHS[CUR_MI];pill.className='pill '+(dl>10?'pill-g':dl>5?'pill-a':'pill-r');}
+
+  renderLeaderboard(); renderQStrip('ov-qstrip'); drawChart(); renderProgSummary();
+}
+
+
+function getLabel(mi){return MONTHS[mi]+" '"+(monthYY(mi));}
+
+
+function renderLeaderboard(){
+  const el=$('leaderboard'); if(!el||!AMS.length)return;
+  const ann=teamAnn();
+  const perAMAnn=Math.round(ann/Math.max(AMS.length,1));
+  const ranked=[...AMS].map(a=>({...a,ytd:amYTD(a)})).sort((a,b)=>pct(b.ytd,perAMAnn)-pct(a.ytd,perAMAnn));
+  el.innerHTML=ranked.map((a,i)=>{
+    const p=pct(a.ytd,perAMAnn);
+    const rCls=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+    return`<div class="lb-row">
+      <div class="rk ${rCls}">${i+1}</div>${av(a,28)}
+      <div style="flex:1;min-width:0"><div class="fw6 sm">${a.name}</div><div class="xs muted">${a.region}</div></div>
+      <div class="lb-bar">${pBar(p)}<div class="xs muted mt8">${a.ytd} / ${perAMAnn}</div></div>
+      <div class="lb-val">${p}%</div>
+    </div>`;
+  }).join('');
+}
+
+
+function getWorkingDaysLeft(){
+  const today=new Date(), end=new Date(today.getFullYear(),today.getMonth()+1,0);
+  let n=0; for(let d=new Date(today);d<=end;d.setDate(d.getDate()+1)){const day=d.getDay();if(day!==0&&day!==6)n++;}
+  return n;
+}
+
+
+function progTab(f,btn){document.querySelectorAll('#prog-tabs .tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderProgAnalysis(f);}
+
+
+function renderSubmissions(){
+  if(!AMS.length) return;
+  const subAMs=AMS.filter(a=>a.submitted);
+  const pill=$('sub-pill');
+  if(pill){
+    pill.textContent=subAMs.length+' of '+AMS.length+' submitted';
+    pill.className='pill '+(subAMs.length===AMS.length?'pill-g':subAMs.length>=3?'pill-a':'pill-r');
+  }
+
+  // Submission cards — 3-column grid
+  const grid=$('ws-grid');
+  if(grid){
+    grid.innerHTML=AMS.map(a=>{
+      const sub=a.submitted;
+      return`<div class="wsc ${sub?'sub':'pend'}">
+        ${av(a,34)}
+        <div style="font-weight:600;font-size:12px;margin-top:8px">${a.name}</div>
+        <div style="font-size:11px;color:${sub?'var(--g)':'var(--am)'};margin-top:3px">${sub?'✓ Submitted':'⏳ Pending'}</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:2px">${sub?'Mon 9:30 AM':'Due Mon 9 AM'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Weekly plan table
+  const progIds=['AIP','IHOT','CTC','FDP','IMP','CSP','TVS'];
+  const tots={};
+  progIds.forEach(p=>tots[p]=0);
+  let grandTot=0;
+  const body=$('sub-body');
+  if(body){
+    body.innerHTML=AMS.map(a=>{
+      const sub=a.submitted;
+      const wp=a.weekPlan||{};
+      // weekPlan is {progId: [mon,tue,wed,thu,fri]} — sum each
+      const progTots=progIds.map(p=>sumArr(wp[p]||[]));
+      const tot=progTots.reduce((s,v)=>s+v,0);
+      if(sub){ progIds.forEach((p,i)=>tots[p]+=progTots[i]); grandTot+=tot; }
+      const mRem=Math.max(0,amMPlan(CUR_MI)-amMAct(a,CUR_MI));
+      const ratio=mRem>0?pct(tot,mRem):0;
+      return`<tr style="${!sub?'opacity:.4':''}">
+        <td><div style="display:flex;align-items:center;gap:8px">${av(a,20)}<span class="fw6 sm">${a.name}</span></div></td>
+        <td>${sub?'<span class="badge bg">Submitted</span>':'<span class="badge ba">Pending</span>'}</td>
+        ${progIds.map((p,i)=>`<td class="tc tmono">${sub&&progTots[i]>0?progTots[i]:'—'}</td>`).join('')}
+        <td class="tc tmono fw7">${sub?tot:'—'}</td>
+        <td class="tc xs ${ratio>100?'c-neg':'muted'}">${sub?ratio+'% of rem.':'—'}</td>
+      </tr>`;
+    }).join('');
+  }
+  // Footer totals
+  progIds.forEach(p=>set('st-'+p.toLowerCase(),tots[p]||'—'));
+  set('st-all',grandTot||'—');
+}
+
+
+function teamPipe(){ return AMS.reduce((s,a)=>s+amPipeTotal(a),0); }
+
+
+function teamMPlan(mi){ return PROGS.reduce((s,p)=>s+(p.plan[mi]||0),0); }
+
+
+function progTeamAnn(pid){ return PROGS.find(p=>p.id===pid).plan.reduce((s,v)=>s+v,0); }
+
+
+function amYTD(am){return am.actuals.filter(e=>monthIdxFromDate(e.date)<=CUR_MI).reduce((s,e)=>s+e.count,0);}
+
+
+function amMPlan(mi){ return PROGS.reduce((s,p)=>s+(p.plan[mi]||0),0) / Math.max(AMS.length,1); }
+
+
+function renderMonthly(){
+  if(!AMS.length) return;
+  const mi=parseInt($('mt-mon')?.value??CUR_MI);
+  const amF=$('mt-am')?.value||'all';
+  const ams=amF==='all'?AMS:AMS.filter(a=>a.id===amF);
+  // FIX: amMPlan(mi) was missing 'a' param — multiplied by count of ams correctly now
+  const mPlan=ams.length*amMPlan(mi);
+  const mAct=ams.reduce((s,a)=>s+amMAct(a,mi),0);
+  const mLbl=pipeMonthLabel(mi);
+  const curMonthPipe=ams.reduce((s,a)=>s+a.pipeline.filter(d=>d.status==='active'&&d.month===mLbl).reduce((x,d)=>x+d.count,0),0);
+  const gap=Math.max(0,mPlan-mAct);
+  const wdLeft=getWorkingDaysLeft();
+  set('mt-plan',mPlan); set('mt-ml',getLabel(mi));
+  set('mt-act',mAct); set('mt-pct',pct(mAct,mPlan)+'% done');
+  set('mt-gap',gap); set('mt-rate',gap>0&&wdLeft>0?(gap/wdLeft).toFixed(1)+' /wd needed':'On target ✓');
+  set('mt-pipe',curMonthPipe);
+  set('mt-tbl-title',getLabel(mi)+' — '+(amF==='all'?'All AMs':AMS.find(a=>a.id===amF)?.name||''));
+
+  // Group actuals by date
+  const allActs=ams.flatMap(a=>a.actuals.filter(e=>monthIdxFromDate(e.date)===mi));
+  const byDate={};
+  allActs.forEach(e=>{ if(!byDate[e.date])byDate[e.date]={}; byDate[e.date][e.prog]=(byDate[e.date][e.prog]||0)+e.count; });
+  const sortedDates=Object.keys(byDate).sort();
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dayPlan=Math.round(mPlan/22);
+  let cum=0;
+  const progIds=['AIP','IHOT','CTC','FDP','IMP','CSP','TVS'];
+  const body=$('daily-body'); if(!body)return;
+  const rows=[];
+  sortedDates.forEach((date,i)=>{
+    const r=byDate[date];
+    const tot=progIds.reduce((s,p)=>s+(r[p]||0),0);
+    cum+=tot;
+    const dn=new Date(date).getDay();
+    const delta=cum-dayPlan*(i+1);
+    rows.push(`<tr>
+      <td class="sm">${date.split('-').slice(1).map((v,i)=>i===0?MONTHS[parseInt(v)-1]:parseInt(v)).join(' ')}</td>
+      <td class="xs muted">${dayNames[dn]}</td>
+      ${progIds.map(p=>`<td class="tc tmono">${r[p]||0}</td>`).join('')}
+      <td class="tc tmono fw7">${tot}</td>
+      <td class="tc tmono">${cum}</td>
+      <td class="tc tmono ${delta>=0?'c-pos':'c-neg'}">${delta>=0?'+':''}${delta}</td>
+    </tr>`);
+  });
+  if(!rows.length) rows.push(`<tr><td colspan="12" style="text-align:center;padding:20px;color:var(--t3);font-size:12px">No actuals entered for ${getLabel(mi)}. AMs have not logged any enrolments for this period yet.</td></tr>`);
+  body.innerHTML=rows.join('');
+
+  // Footer totals
+  const tots=progIds.reduce((o,p)=>{o[p]=allActs.filter(e=>e.prog===p).reduce((s,e)=>s+e.count,0);return o;},{});
+  const grandTot=progIds.reduce((s,p)=>s+tots[p],0);
+  progIds.forEach(p=>set('dt-'+p.toLowerCase(),tots[p]||0));
+  set('dt-all',grandTot);
+
+  // AM bars
+  const bars=$('mt-am-bars'); if(!bars)return;
+  const perAMPlan=amMPlan(mi);
+  bars.innerHTML=ams.map(a=>{
+    const act=amMAct(a,mi), p=pct(act,perAMPlan);
+    return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr)">
+      ${av(a,24)}
+      <div style="width:108px;font-size:12px;font-weight:500">${a.name}</div>
+      <div style="flex:1">${pBar(p)}</div>
+      <span class="tmono sm fw6" style="width:36px;text-align:right">${act}</span>
+      <span class="xs muted" style="width:70px">/ ${perAMPlan} plan</span>
+      <span class="badge ${p>=80?'bg':p>=50?'ba':'br'}" style="width:42px;justify-content:center">${p}%</span>
+    </div>`;
+  }).join('');
+}
+
+
+function progTeamMAct(pid,mi){ return AMS.reduce((s,a)=>s+a.actuals.filter(e=>e.prog===pid&&monthIdxFromDate(e.date)===mi).reduce((x,e)=>x+e.count,0),0); }
+
+
+function amAnnual(am){
+  // Each AM's plan is already loaded into PROGS.plan as the sum of all AMs
+  // For individual AM: sum their actuals-implied plan (PROGS.plan / AMS.length) or use a per-AM plan
+  // Since per-AM plan is stored in annual_plan table, approximate as equal share here
+  return PROGS.reduce((s,p)=>s+p.plan.reduce((a,b)=>a+b,0),0) / Math.max(AMS.length,1);
+}
+
+
+function teamAnn(){ return PROGS.reduce((s,p)=>s+p.plan.reduce((a,b)=>a+b,0),0); }
+
+
+function amWeekProgTotal(am,pid){return sumArr(am.weekPlan[pid]||[]);}
+
+
+
+
+function amWeekTotal(am){return PROGS.reduce((s,p)=>s+amWeekProgTotal(am,p.id),0);}
+
+
+function qBadge(q){const m={Q1:'bb',Q2:'ba',Q3:'br',Q4:'bg'};return`<span class="badge ${m[q]||'bgr'}">${q}</span>`;}
+
+
+function progTeamMPlan(pid,mi){ return PROGS.find(p=>p.id===pid).plan[mi] || 0; }
+
+
+function aofTab(f,btn){document.querySelectorAll('#aof-tabs .tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAOF(f);}
+
+
+// pBar defined at top of script
+
+
+function amPipeTotal(am){return am.pipeline.filter(d=>d.status==='active').reduce((s,d)=>s+d.count,0);}
+
+
+function teamMAct(mi){ return AMS.reduce((s,a)=>s+amMAct(a,mi),0); }
+
+
+function renderPipeline(){
+  if(!AMS.length) return;
+  const deals=allActiveDeals();
+  const confF=$('pv-conf')?.value||'all';
+  const amF=$('pv-am')?.value||'all';
+  const qtrF=$('pv-qtr')?.value||'all';
+  const filtered=deals.filter(d=>
+    (confF==='all'||d.conf===confF)&&
+    (amF==='all'||d.amId===amF)&&
+    (qtrF==='all'||d.quarter===qtrF)
+  );
+
+  const total=deals.reduce((s,d)=>s+d.count,0);
+  const high=deals.filter(d=>d.conf==='High').reduce((s,d)=>s+d.count,0);
+  const weighted=deals.reduce((s,d)=>{const w=d.conf==='High'?1:d.conf==='Medium'?.7:.4;return s+Math.round(d.count*w);},0);
+  const curMLbl=pipeMonthLabel(CUR_MI);
+  const curM=deals.filter(d=>d.month===curMLbl).reduce((s,d)=>s+d.count,0);
+
+  set('pv-total',total); set('pv-deals',deals.length+' active deals');
+  set('pv-high',high); set('pv-weighted',weighted);
+  set('pv-month',curM); set('pv-month-lbl',curMLbl+' pipeline');
+  set('pv-count',filtered.length+' deal'+(filtered.length!==1?'s':''));
+
+  renderQStrip('pv-qstrip');
+
+  // AM pipeline bars
+  const amBars=$('pv-am-bars'); if(amBars){
+    const maxP=Math.max(...AMS.map(a=>amPipeTotal(a)),1);
+    amBars.innerHTML=AMS.map(a=>{
+      const p=amPipeTotal(a), bar=Math.round(p/maxP*100);
+      const activeCount=a.pipeline.filter(d=>d.status==='active').length;
+      return`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bdr)">
+        ${av(a,24)}
+        <div style="width:110px;font-size:12px;font-weight:500">${a.name}</div>
+        <div style="flex:1;background:var(--s2);border-radius:99px;height:7px;overflow:hidden">
+          <div style="height:100%;border-radius:99px;background:${a.color};width:${bar}%;transition:width .5s"></div>
+        </div>
+        <span class="tmono sm fw6" style="width:36px;text-align:right">${p}</span>
+        <span class="xs muted" style="width:60px">${activeCount} deal${activeCount!==1?'s':''}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Pipeline deals table
+  const body=$('pv-body'); if(!body)return;
+  const qCls={Q1:'bb',Q2:'ba',Q3:'br',Q4:'bg'};
+  if(!filtered.length){
+    body.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--t3);font-size:12px">No deals match the selected filter.</td></tr>';
+    return;
+  }
+  body.innerHTML=filtered.map(d=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:6px">
+      <div style="width:18px;height:18px;border-radius:50%;background:${d.amColor};display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:700;flex-shrink:0">${d.amInit}</div>
+      <span class="xs fw6">${d.amName}</span>
+    </div></td>
+    <td><span class="badge" style="background:${PROGS.find(p=>p.id===d.prog)?.color}20;color:${PROGS.find(p=>p.id===d.prog)?.color}">${d.prog}</span></td>
+    <td class="xs">${d.course}</td>
+    <td><span style="background:var(--s2);padding:2px 7px;border-radius:6px;font-size:11px;font-family:'DM Mono',monospace">${d.month}</span></td>
+    <td class="tc">${qBadge(d.quarter)}</td>
+    <td class="tc tmono fw6">${d.count}</td>
+    <td class="tc">${cBadge(d.conf)}</td>
+    <td class="xs muted">${d.notes||'—'}</td>
+  </tr>`).join('');
+}
+
+
+function amPipeWeighted(am,filter){
+  return am.pipeline.filter(d=>d.status==='active'&&(filter?filter(d):true)).reduce((s,d)=>{
+    const w=d.conf==='High'?1:d.conf==='Medium'?.7:.4;
+    return s+Math.round(d.count*w);
+  },0);
+}
+
+
+function teamYTD(){ return AMS.reduce((s,a)=>s+amYTD(a),0); }
+
+
+function renderProgAnalysis(f){
+  if(!AMS.length) return;
+  if(f!==undefined)curProgF=f;
+  const progs=curProgF==='all'?PROGS:PROGS.filter(p=>p.id===curProgF);
+  set('prog-tbl-title',(curProgF==='all'?'All Programs':PROGS.find(p=>p.id===curProgF)?.label||curProgF)+' — Full Year');
+
+  // Heatmap
+  const hw=$('heatmap-wrap');
+  if(hw){
+    let html='<table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>';
+    html+='<th style="text-align:left;padding:5px 8px;font-size:10px;color:var(--t3)">Program</th>';
+    MONTHS.forEach(m=>{html+=`<th style="text-align:center;padding:4px 2px;font-size:10px;color:var(--t3)">${m}</th>`;});
+    html+='</tr></thead><tbody>';
+    progs.forEach(p=>{
+      html+=`<tr><td style="padding:5px 8px;font-weight:600;font-size:11px;color:${p.color};white-space:nowrap">${p.label}</td>`;
+      MONTHS.forEach((_,mi)=>{
+        const plan=progTeamMPlan(p.id,mi), actual=progTeamMAct(p.id,mi), pp=pct(actual,plan);
+        const past=mi<=CUR_MI;
+        const bg=past?(pp>=100?'#bbdfc8':pp>=60?'#d4edda':pp>=30?'#fdf0df':'#fce8e8'):'transparent';
+        const tc=past?(pp>=60?'#1e4d2f':pp>=30?'#a85200':'#a82828'):'var(--t3)';
+        html+=`<td style="padding:3px;text-align:center"><div style="${past?`background:${bg};border-radius:5px;`:``}color:${tc};padding:4px 1px;font-size:10px;font-family:'DM Mono',monospace;font-weight:600">${past?actual+'<br><span style="font-size:9px;opacity:.7">'+pp+'%</span>':'<span style="opacity:.25">'+plan+'</span>'}</div></td>`;
+      });
+      html+='</tr>';
+    });
+    html+='</tbody></table>';
+    hw.innerHTML=html;
+  }
+
+  // Table
+  const body=$('prog-tbl');
+  if(body){
+    const curQ=QMAP[MONTHS[CUR_MI]];
+    body.innerHTML=progs.map(p=>{
+      const ann=progTeamAnn(p.id), ytd=progTeamYTD(p.id);
+      const qMIs=QUARTERS[curQ];
+      const qPlan=qMIs.reduce((s,mi)=>s+progTeamMPlan(p.id,mi),0);
+      const qAct=qMIs.reduce((s,mi)=>s+progTeamMAct(p.id,mi),0);
+      const pipe=progTeamPipe(p.id), achv=pct(ytd,ann);
+      const proj=CUR_MI>0?Math.round(ytd/(CUR_MI+1)*12):ytd*12;
+      return`<tr>
+        <td><span class="fw6" style="color:${p.color}">${p.label}</span></td>
+        <td class="tc tmono">${ann.toLocaleString()}</td><td class="tc tmono c-act">${ytd}</td>
+        <td class="tc"><div style="display:flex;align-items:center;gap:5px;min-width:100px">${pBar(achv)}<span class="xs">${achv}%</span></div></td>
+        <td class="tc tmono c-plan">${qPlan}</td><td class="tc tmono c-act">${qAct}</td>
+        <td class="tc tmono c-out">${pipe}</td>
+        <td class="tc tmono ${proj>=ann?'c-pos':'c-neg'}">${proj.toLocaleString()}</td>
+        <td class="tc">${sBadge(achv)}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+
+function progTeamYTD(pid){ return AMS.reduce((s,a)=>s+a.actuals.filter(e=>e.prog===pid&&monthIdxFromDate(e.date)<=CUR_MI).reduce((x,e)=>x+e.count,0),0); }
+
+
+function sBadge(p){return p>=100?'<span class="badge bg">✓ Met</span>':p>=80?'<span class="badge bg">On Track</span>':p>=50?'<span class="badge ba">At Risk</span>':'<span class="badge br">Behind</span>';}
+
+
+function progTeamPipe(pid){ return AMS.reduce((s,a)=>s+a.pipeline.filter(d=>d.status==='active'&&d.prog===pid).reduce((x,d)=>x+d.count,0),0); }
+
+
+function drawChart(){
+  const canvas=$('ov-chart'); if(!canvas)return;
+  const W=canvas.parentElement.offsetWidth||900, H=175;
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const plans=MONTHS.map((_,mi)=>teamMPlan(mi));
+  const acts=MONTHS.map((_,mi)=>teamMAct(mi));
+  const mx=Math.max(...plans,1)*1.15;
+  const P={l:48,r:12,t:10,b:26};
+  const bw=Math.floor((W-P.l-P.r)/12);
+  ctx.clearRect(0,0,W,H);
+  [0,.25,.5,.75,1].forEach(t=>{
+    const y=P.t+((H-P.t-P.b)*(1-t));
+    ctx.strokeStyle='#e2deda';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(W-P.r,y);ctx.stroke();
+    ctx.fillStyle='#a09d92';ctx.font='9px DM Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(Math.round(mx*t),P.l-5,y+3);
+  });
+  MONTHS.forEach((m,mi)=>{
+    const x=P.l+mi*bw;
+    const ph=(plans[mi]/mx)*(H-P.t-P.b), ah=(acts[mi]/mx)*(H-P.t-P.b);
+    ctx.fillStyle='#eff3ff'; ctx.fillRect(x+3,P.t+(H-P.t-P.b)-ph,bw-8,ph);
+    if(acts[mi]>0){
+      ctx.fillStyle=mi<CUR_MI?'#2d5a3d':mi===CUR_MI?'#3d8a55':'#c8c4b8';
+      ctx.fillRect(x+6,P.t+(H-P.t-P.b)-ah,bw-14,ah);
+    }
+    ctx.fillStyle='#a09d92';ctx.font='9px DM Mono';ctx.textAlign='center';
+    ctx.fillText(m,x+bw/2,H-6);
+    if(mi===CUR_MI){ctx.fillStyle='#2d5a3d';ctx.fillRect(x+bw/2-1,H-P.b+1,2,4);}
+  });
+}
+
+
+function amProgMAct(am,pid,mi){return am.actuals.filter(e=>e.prog===pid&&monthIdxFromDate(e.date)===mi).reduce((s,e)=>s+e.count,0);}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  seedProfiles();
+  const session = getSession();
+  if (!session || session.role !== 'Management') { window.location.href = 'index.html'; return; }
+  window._USER = session;
+  runLifecycle();
+  const fy = getCurrentFY(); const mi = getCurrentMonthIdx();
+  set('top-date', new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+  set('mgt-fy-label', 'FY '+fy);
+  set('mgt-overview-sub', 'All 6 AMs consolidated · FY '+fy);
+  set('ov-mlbl', getMonthLabel(mi));
+  set('ov-qlbl', getCurQuarterLabel());
+  const qp = document.getElementById('cur-q-pill');
+  if(qp) qp.textContent = getMonthLabel(mi)+' · '+getCurQuarter();
+  // Populate month history dropdown dynamically
+  const mhSel = document.getElementById('mt-month-sel');
+  if(mhSel) {
+    let opts = '';
+    for(let i = mi; i >= 0; i--) opts += `<option value="${i}">${getMonthLabel(i)}</option>`;
+    mhSel.innerHTML = opts;
+  }
+  await loadAllData();
+  window.addEventListener('resize',()=>{ if($('pg-overview')?.classList.contains('active')) drawChart(); });
+});
+
+function onDbUpdate() {
+  loadAllData().then(()=>{
+    const pg = document.querySelector('.page.active');
+    if(pg && typeof nav==='function') nav(pg.id.replace('pg-',''));
+  });
+}</script>
+</body>
+</html>
